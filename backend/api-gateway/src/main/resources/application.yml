@@ -18,7 +18,7 @@ spring:
             - AddResponseHeader=X-Gateway, smart-agri-gateway
           routes:
             - id: auth-service
-              uri: ${SERVICE_SCHEME:http}://${AUTH_SERVICE_HOST:localhost:8081}
+              uri: https://smart-agri-auth.onrender.com
               predicates:
                 - Path=/api/auth/**
               filters:
@@ -54,6 +54,16 @@ spring:
                     name: farmServiceCircuitBreaker
                     fallbackUri: forward:/fallback/farm
 
+            - id: farm-plot-service
+              uri: ${SERVICE_SCHEME:http}://${FARM_SERVICE_HOST:localhost:8082}
+              predicates:
+                - Path=/api/plots/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: farmPlotCircuitBreaker
+                    fallbackUri: forward:/fallback/farm
+
             - id: sensor-service
               uri: ${SERVICE_SCHEME:http}://${SENSOR_SERVICE_HOST:localhost:8083}
               predicates:
@@ -72,6 +82,16 @@ spring:
                 - name: CircuitBreaker
                   args:
                     name: sensorReadingCircuitBreaker
+                    fallbackUri: forward:/fallback/sensor
+
+            - id: soil-health-service
+              uri: ${SERVICE_SCHEME:http}://${SENSOR_SERVICE_HOST:localhost:8083}
+              predicates:
+                - Path=/api/v1/soil-health/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: soilHealthCircuitBreaker
                     fallbackUri: forward:/fallback/sensor
 
             - id: weather-service
