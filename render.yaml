@@ -83,6 +83,12 @@ services:
         fromDatabase:
           name: smart-agri-db
           property: password
+      - key: DEMO_ACCOUNT_ENABLED
+        value: "true"
+      - key: DEMO_ACCOUNT_EMAIL
+        value: demo@smartagri.com
+      - key: DEMO_ACCOUNT_PASSWORD
+        value: Demo@12345
       - fromGroup: smart-agri-shared-secrets
 
   - type: web

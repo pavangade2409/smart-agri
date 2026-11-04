@@ -38,6 +38,8 @@ export const LoginPage = () => {
   const [registerEmail, setRegisterEmail] = useState("");
   const [registerPhone, setRegisterPhone] = useState("");
   const [registerPassword, setRegisterPassword] = useState("");
+  const [registerOtp, setRegisterOtp] = useState("");
+  const [registerOtpSent, setRegisterOtpSent] = useState(false);
   const [registerMessage, setRegisterMessage] = useState("");
 
   const loginMutation = useMutation({
@@ -74,6 +76,14 @@ export const LoginPage = () => {
     },
   });
 
+  const sendRegistrationOtpMutation = useMutation({
+    mutationFn: authApi.sendRegistrationOtp,
+    onSuccess: () => {
+      setRegisterOtpSent(true);
+      setRegisterOtp("");
+    },
+  });
+
   function handleLoginSubmit(event: FormEvent) {
     event.preventDefault();
     loginMutation.mutate({ email, password });
@@ -82,6 +92,10 @@ export const LoginPage = () => {
   function handleOtpSend(event: FormEvent) {
     event.preventDefault();
     sendOtpMutation.mutate({ phone });
+  }
+
+  function handleRegistrationOtpSend() {
+    sendRegistrationOtpMutation.mutate({ phone: registerPhone });
   }
 
   function handleOtpVerify(event: FormEvent) {
@@ -97,12 +111,26 @@ export const LoginPage = () => {
       firstName,
       lastName: lastName || undefined,
       phone: registerPhone,
+      otp: registerOtp,
     });
   }
 
   return (
     <div className="login-page">
-      <div className="login-card">
+      <main className="login-shell">
+        <aside className="login-brand-panel" aria-label="Smart Agri information">
+          <div className="login-brand-mark">🌾</div>
+          <h1>🌾 Smart Agri</h1>
+          <p className="login-brand-subtitle">Farm Management System</p>
+          <p className="login-brand-description">Manage crops, farms, sensors, weather, irrigation, and AI farming guidance from one PC dashboard.</p>
+          <div className="login-brand-features">
+            <span>✓ Smart farm monitoring</span>
+            <span>✓ Weather and irrigation insights</span>
+            <span>✓ AI-powered farmer support</span>
+          </div>
+        </aside>
+
+        <div className="login-card">
         <header className="login-header">
           <h1>🌾 Smart Agri</h1>
           <p>Farm Management System</p>
@@ -111,16 +139,20 @@ export const LoginPage = () => {
         <nav className="login-tabs" aria-label="Authentication method">
           <button type="button" className={mode === "login" ? "active" : ""} onClick={() => setMode("login")}>Login</button>
           <button type="button" className={mode === "otp" ? "active" : ""} onClick={() => setMode("otp")}>OTP</button>
-          <button type="button" className={mode === "register" ? "active" : ""} onClick={() => setMode("register")}>Register</button>
+          <button type="button" className={mode === "register" ? "active" : ""} onClick={() => { setRegisterMessage(""); setMode("register"); }}>Register</button>
         </nav>
 
         {mode === "login" && (
           <form className="login-form" onSubmit={handleLoginSubmit}>
             <h2>Sign in</h2>
 
+            {registerMessage && <p className="login-success">{registerMessage}</p>}
             {loginMutation.isError && (
               <ErrorMessage message={getApiErrorMessage(loginMutation.error)} />
             )}
+            <p className="login-success">
+              Demo: demo@smartagri.com / Demo@12345
+            </p>
 
             <label>
               Email
@@ -159,6 +191,9 @@ export const LoginPage = () => {
             {sendOtpMutation.isError && (
               <ErrorMessage message={getApiErrorMessage(sendOtpMutation.error)} />
             )}
+            {sendOtpMutation.isSuccess && otpSent && (
+              <p className="login-success">If the phone number is registered, a verification code has been sent.</p>
+            )}
             {verifyOtpMutation.isError && (
               <ErrorMessage message={getApiErrorMessage(verifyOtpMutation.error)} />
             )}
@@ -169,7 +204,11 @@ export const LoginPage = () => {
                 <input
                   type="tel"
                   value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
+                  onChange={(event) => {
+                    setPhone(event.target.value);
+                    setOtpSent(false);
+                    setOtp("");
+                  }}
                   placeholder="10-digit mobile number"
                   pattern="[0-9]{10}"
                   required
@@ -212,7 +251,12 @@ export const LoginPage = () => {
             {registerMutation.isError && (
               <ErrorMessage message={getApiErrorMessage(registerMutation.error)} />
             )}
-            {registerMessage && <p className="login-success">{registerMessage}</p>}
+            {sendRegistrationOtpMutation.isError && (
+              <ErrorMessage message={getApiErrorMessage(sendRegistrationOtpMutation.error)} />
+            )}
+            {sendRegistrationOtpMutation.isSuccess && registerOtpSent && (
+              <p className="login-success">A verification code was sent to this phone number.</p>
+            )}
 
             <label>
               First name
@@ -254,13 +298,45 @@ export const LoginPage = () => {
               <input
                 type="tel"
                 value={registerPhone}
-                onChange={(event) => setRegisterPhone(event.target.value)}
+                onChange={(event) => {
+                  setRegisterPhone(event.target.value);
+                  setRegisterOtpSent(false);
+                  setRegisterOtp("");
+                }}
                 placeholder="10-digit mobile number"
                 pattern="[0-9]{10}"
                 required
                 autoComplete="tel"
               />
             </label>
+
+            <button
+              type="button"
+              className="login-form__secondary-action"
+              onClick={handleRegistrationOtpSend}
+              disabled={sendRegistrationOtpMutation.isPending || registerPhone.length !== 10}
+            >
+              {sendRegistrationOtpMutation.isPending
+                ? "Sending..."
+                : registerOtpSent
+                  ? "Resend verification code"
+                  : "Verify phone"}
+            </button>
+
+            {registerOtpSent && (
+              <label>
+                Phone verification code
+                <input
+                  type="text"
+                  value={registerOtp}
+                  onChange={(event) => setRegisterOtp(event.target.value)}
+                  placeholder="6-digit code"
+                  pattern="[0-9]{6}"
+                  required
+                  autoComplete="one-time-code"
+                />
+              </label>
+            )}
 
             <label>
               Password
@@ -275,12 +351,13 @@ export const LoginPage = () => {
               />
             </label>
 
-            <button type="submit" disabled={registerMutation.isPending || !firstName || !registerEmail || !registerPhone || registerPassword.length < 8}>
+            <button type="submit" disabled={registerMutation.isPending || !firstName || !registerEmail || !registerPhone || registerPassword.length < 8 || !registerOtpSent || registerOtp.length !== 6}>
               {registerMutation.isPending ? "Creating account..." : "Register"}
             </button>
           </form>
         )}
-      </div>
+        </div>
+      </main>
     </div>
   );
 };
