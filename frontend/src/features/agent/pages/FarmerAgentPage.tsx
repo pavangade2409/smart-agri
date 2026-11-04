@@ -13,10 +13,35 @@ export function FarmerAgentPage() {
   const [farmId, setFarmId] = useState("");
   const [message, setMessage] = useState("");
   const [conversationId, setConversationId] = useState<string>();
+  const [language, setLanguage] = useState<"en" | "te">("en");
   const mutation = useMutation({
     mutationFn: agentApi.ask,
     onSuccess: (response) => setConversationId(response.conversationId),
   });
+
+  function startVoiceInput() {
+    const speechWindow = window as Window & {
+      SpeechRecognition?: new () => {
+        lang: string;
+        onresult: (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+        start: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        onresult: (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+        start: () => void;
+      };
+    };
+    const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+    if (!Recognition) return;
+    const recognition = new Recognition();
+    recognition.lang = language === "te" ? "te-IN" : "en-IN";
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript;
+      if (transcript) setMessage(transcript);
+    };
+    recognition.start();
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -28,6 +53,7 @@ export function FarmerAgentPage() {
       farmId: parsedFarmId,
       conversationId,
       message: trimmedMessage,
+      language,
     });
   }
 
@@ -52,6 +78,13 @@ export function FarmerAgentPage() {
             ))}
           </select>
         </label>
+        <label>
+          Response language
+          <select value={language} onChange={(event) => setLanguage(event.target.value as "en" | "te")}>
+            <option value="en">English</option>
+            <option value="te">తెలుగు (Telugu)</option>
+          </select>
+        </label>
       </form>
 
       <div className="agent-conversation" aria-live="polite">
@@ -72,7 +105,10 @@ export function FarmerAgentPage() {
       <form className="agent-composer" onSubmit={submit}>
         <label htmlFor="agent-message">Your question</label>
         <textarea id="agent-message" value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Ask about irrigation, crop health, sensors, or weather..." rows={4} />
-        <button type="submit" disabled={mutation.isPending || !message.trim() || !farmId || farmsQuery.isLoading || !farmsQuery.data?.length}>Ask Farmer Agent</button>
+        <div className="agent-composer-actions">
+          <button type="button" onClick={startVoiceInput}>🎤 Speak</button>
+          <button type="submit" disabled={mutation.isPending || !message.trim() || !farmId || farmsQuery.isLoading || !farmsQuery.data?.length}>Ask Farmer Agent</button>
+        </div>
       </form>
     </section>
   );
