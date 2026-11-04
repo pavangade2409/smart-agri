@@ -28,7 +28,7 @@ spring:
                     fallbackUri: forward:/fallback/auth
 
             - id: crop-service
-              uri: ${SERVICE_SCHEME:http}://${CROP_SERVICE_HOST:localhost:8085}
+              uri: https://smart-agri-crop.onrender.com
               predicates:
                 - Path=/api/v1/crops/**
               filters:
@@ -45,7 +45,7 @@ spring:
                     fallbackUri: forward:/fallback/crop
 
             - id: farm-service
-              uri: ${SERVICE_SCHEME:http}://${FARM_SERVICE_HOST:localhost:8082}
+              uri: https://smart-agri-farm.onrender.com
               predicates:
                 - Path=/api/v1/farms/**
               filters:
@@ -55,7 +55,7 @@ spring:
                     fallbackUri: forward:/fallback/farm
 
             - id: farm-plot-service
-              uri: ${SERVICE_SCHEME:http}://${FARM_SERVICE_HOST:localhost:8082}
+              uri: https://smart-agri-farm.onrender.com
               predicates:
                 - Path=/api/plots/**
               filters:
@@ -65,7 +65,7 @@ spring:
                     fallbackUri: forward:/fallback/farm
 
             - id: sensor-service
-              uri: ${SERVICE_SCHEME:http}://${SENSOR_SERVICE_HOST:localhost:8083}
+              uri: https://smart-agri-sensor.onrender.com
               predicates:
                 - Path=/api/v1/sensors/**
               filters:
@@ -75,7 +75,7 @@ spring:
                     fallbackUri: forward:/fallback/sensor
 
             - id: sensor-reading-service
-              uri: ${SERVICE_SCHEME:http}://${SENSOR_SERVICE_HOST:localhost:8083}
+              uri: https://smart-agri-sensor.onrender.com
               predicates:
                 - Path=/api/v1/sensor-readings/**
               filters:
@@ -85,7 +85,7 @@ spring:
                     fallbackUri: forward:/fallback/sensor
 
             - id: soil-health-service
-              uri: ${SERVICE_SCHEME:http}://${SENSOR_SERVICE_HOST:localhost:8083}
+              uri: https://smart-agri-sensor.onrender.com
               predicates:
                 - Path=/api/v1/soil-health/**
               filters:
@@ -95,7 +95,7 @@ spring:
                     fallbackUri: forward:/fallback/sensor
 
             - id: weather-service
-              uri: ${SERVICE_SCHEME:http}://${WEATHER_SERVICE_HOST:localhost:8084}
+              uri: https://smart-agri-weather.onrender.com
               predicates:
                 - Path=/api/v1/weather/**
               filters:
@@ -109,7 +109,7 @@ spring:
                     fallbackUri: forward:/fallback/weather
 
             - id: irrigation-service
-              uri: ${SERVICE_SCHEME:http}://${IRRIGATION_SERVICE_HOST:localhost:8086}
+              uri: https://smart-agri-irrigation.onrender.com
               predicates:
                 - Path=/api/v1/irrigation/**
               filters:
@@ -119,7 +119,7 @@ spring:
                     fallbackUri: forward:/fallback/irrigation
 
             - id: farmer-agent
-              uri: ${SERVICE_SCHEME:http}://${FARMER_AGENT_HOST:localhost:8090}
+              uri: https://smart-agri-farmer-agent.onrender.com
               predicates:
                 - Path=/api/farmer-agent/**
 

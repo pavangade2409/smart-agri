@@ -13,6 +13,20 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/fallback")
 public class GatewayFallbackController {
 
+    @RequestMapping(
+        value = "/auth",
+        method = {
+            RequestMethod.GET,
+            RequestMethod.POST,
+            RequestMethod.PUT,
+            RequestMethod.PATCH,
+            RequestMethod.DELETE
+        }
+    )
+    public ResponseEntity<Map<String, Object>> authFallback() {
+        return buildResponse("AUTH_SERVICE_UNAVAILABLE");
+    }
+
     @GetMapping("/crop")
     public ResponseEntity<Map<String, Object>>
     cropFallback() {
