@@ -21,11 +21,6 @@ spring:
               uri: https://smart-agri-auth.onrender.com
               predicates:
                 - Path=/api/auth/**
-              filters:
-                - name: CircuitBreaker
-                  args:
-                    name: authServiceCircuitBreaker
-                    fallbackUri: forward:/fallback/auth
 
             - id: crop-service
               uri: https://smart-agri-crop.onrender.com
