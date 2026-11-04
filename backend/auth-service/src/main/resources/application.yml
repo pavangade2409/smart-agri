@@ -37,7 +37,7 @@ otp:
       from-number: ${TWILIO_FROM_NUMBER:}
 
 demo-account:
-  enabled: ${DEMO_ACCOUNT_ENABLED:false}
+  enabled: ${DEMO_ACCOUNT_ENABLED:true}
   email: ${DEMO_ACCOUNT_EMAIL:demo@smartagri.com}
   password: ${DEMO_ACCOUNT_PASSWORD:Demo@12345}
   phone: ${DEMO_ACCOUNT_PHONE:+10000000000}
