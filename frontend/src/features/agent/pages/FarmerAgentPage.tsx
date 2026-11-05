@@ -14,9 +14,18 @@ export function FarmerAgentPage() {
   const [message, setMessage] = useState("");
   const [conversationId, setConversationId] = useState<string>();
   const [language, setLanguage] = useState<"en" | "te">("en");
+  const [messages, setMessages] = useState<Array<{ role: "user" | "agent"; text: string }>>([]);
   const mutation = useMutation({
     mutationFn: agentApi.ask,
-    onSuccess: (response) => setConversationId(response.conversationId),
+    onSuccess: (response, request) => {
+      setConversationId(response.conversationId);
+      setMessages((current) => [
+        ...current,
+        { role: "user", text: request.message },
+        { role: "agent", text: response.answer },
+      ]);
+      setMessage("");
+    },
   });
 
   function startVoiceInput() {
@@ -48,13 +57,16 @@ export function FarmerAgentPage() {
     const trimmedMessage = message.trim();
     if (!trimmedMessage) return;
     const parsedFarmId = Number(farmId);
-    if (!Number.isInteger(parsedFarmId) || parsedFarmId <= 0) return;
     mutation.mutate({
-      farmId: parsedFarmId,
+      ...(Number.isInteger(parsedFarmId) && parsedFarmId > 0 ? { farmId: parsedFarmId } : {}),
       conversationId,
       message: trimmedMessage,
       language,
     });
+  }
+
+  function askSuggestion(question: string) {
+    setMessage(question);
   }
 
   return (
@@ -71,8 +83,8 @@ export function FarmerAgentPage() {
       <form className="agent-context" onSubmit={submit}>
         <label>
           Farm
-          <select required value={farmId} onChange={(event) => setFarmId(event.target.value)}>
-            <option value="">Select a farm</option>
+          <select value={farmId} onChange={(event) => setFarmId(event.target.value)}>
+            <option value="">General question (no farm)</option>
             {farmsQuery.data?.map((farm) => (
               <option key={farm.id} value={farm.id}>{farm.name}</option>
             ))}
@@ -88,18 +100,30 @@ export function FarmerAgentPage() {
       </form>
 
       <div className="agent-conversation" aria-live="polite">
-        {!mutation.data && !mutation.isPending && <p className="agent-empty">Ask a question such as: “Should I irrigate my farm today?”</p>}
+        {!messages.length && !mutation.isPending && (
+          <>
+            <p className="agent-empty">Ask any farming question. Select a farm only when you want farm-specific advice.</p>
+            <div className="agent-suggestions">
+              <button type="button" onClick={() => askSuggestion("Should I irrigate today?")}>Irrigation advice</button>
+              <button type="button" onClick={() => askSuggestion("Which fertilizer is suitable for my crop?")}>Crop nutrition</button>
+              <button type="button" onClick={() => askSuggestion("How can I identify crop pests or diseases?")}>Pest and disease</button>
+              <button type="button" onClick={() => askSuggestion("What is the best time to harvest wheat?")}>Harvest guidance</button>
+            </div>
+          </>
+        )}
         {farmsQuery.isLoading && <LoadingSpinner />}
         {farmsQuery.isError && <ErrorMessage message={getApiErrorMessage(farmsQuery.error)} />}
-        {!farmsQuery.isLoading && !farmsQuery.isError && !farmsQuery.data?.length && (
-          <p className="agent-empty">Add a farm before asking for farm-specific recommendations.</p>
-        )}
         {mutation.isPending && <LoadingSpinner />}
         {mutation.isError && <ErrorMessage message={getApiErrorMessage(mutation.error)} />}
-        {mutation.data && <>
-          <article className="agent-answer"><span>Agent response</span><p>{mutation.data.answer}</p></article>
+        {messages.map((item, index) => (
+          <article key={`${item.role}-${index}`} className={item.role === "user" ? "agent-question" : "agent-answer"}>
+            <span>{item.role === "user" ? "You" : "Agent response"}</span>
+            <p>{item.text}</p>
+          </article>
+        ))}
+        {mutation.data && (
           <article className="agent-recommendation"><span>Source</span><small>{mutation.data.source}</small></article>
-        </>}
+        )}
       </div>
 
       <form className="agent-composer" onSubmit={submit}>
@@ -107,7 +131,7 @@ export function FarmerAgentPage() {
         <textarea id="agent-message" value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Ask about irrigation, crop health, sensors, or weather..." rows={4} />
         <div className="agent-composer-actions">
           <button type="button" onClick={startVoiceInput}>🎤 Speak</button>
-          <button type="submit" disabled={mutation.isPending || !message.trim() || !farmId || farmsQuery.isLoading || !farmsQuery.data?.length}>Ask Farmer Agent</button>
+          <button type="submit" disabled={mutation.isPending || !message.trim() || farmsQuery.isLoading}>Ask Farmer Agent</button>
         </div>
       </form>
     </section>

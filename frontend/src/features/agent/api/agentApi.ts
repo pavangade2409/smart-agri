@@ -1,7 +1,7 @@
 import { httpClient } from "../../../api/httpClient";
 
 export interface AgentRequest {
-  farmId: number;
+  farmId?: number;
   conversationId?: string;
   message: string;
   language?: "en" | "te";

@@ -23,8 +23,13 @@ public class FarmMemoryService {
         var existing = conversations.findByConversationId(id);
         if (existing.isPresent()) {
             Conversation conversation = existing.get();
-            if (!farmerId.equals(conversation.getFarmerId())
-                    || !farmId.equals(conversation.getFarmId())) {
+            if (!farmerId.equals(conversation.getFarmerId())) {
+                throw new ConversationAccessException();
+            }
+            if (conversation.getFarmId() == null && farmId != null) {
+                conversation.setFarmId(farmId);
+                conversations.save(conversation);
+            } else if (farmId != null && !farmId.equals(conversation.getFarmId())) {
                 throw new ConversationAccessException();
             }
             return;

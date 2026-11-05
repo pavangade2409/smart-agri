@@ -43,6 +43,21 @@ public class FarmerAiService {
         if (lower.contains("weather")) {
             return "Use the latest temperature, rainfall, humidity, wind, and forecast data before scheduling field work or irrigation. Avoid spraying or harvesting during unsuitable wind, heat, or rain conditions.";
         }
-        return "I can help with that agricultural question. Please provide the crop, farm location or weather context, crop growth stage, symptoms or measurements, and the timing of the issue so I can give a specific answer.";
+        if (lower.contains("harvest") || lower.contains("yield") || lower.contains("sowing") || lower.contains("plant") || lower.contains("seed")) {
+            return "The right sowing, harvesting or yield decision depends on the crop variety, local climate, soil, season, growth stage, planting date and market conditions. Confirm those details before acting, and follow the crop's local extension or seed-guide recommendations.";
+        }
+        if (lower.contains("market") || lower.contains("price") || lower.contains("sell") || lower.contains("profit")) {
+            return "For market or pricing decisions, compare current prices at nearby regulated and local markets, transport and storage costs, expected quality, harvest timing, and demand. A good selling decision should consider net return, not only the highest displayed price.";
+        }
+        if (lower.contains("scheme") || lower.contains("subsidy") || lower.contains("loan") || lower.contains("insurance")) {
+            return "Check eligibility, application deadline, required identity and land documents, and the latest rules with the relevant government department or official portal. Keep copies of applications, acknowledgements and land records.";
+        }
+        if (lower.contains("livestock") || lower.contains("cattle") || lower.contains("milk") || lower.contains("goat") || lower.contains("poultry")) {
+            return "For livestock concerns, record the animal species, age, symptoms, feed, water access, vaccination status and how quickly the condition started. Consult a licensed veterinarian for diagnosis, medicines or vaccination decisions; isolate a sick animal to reduce disease spread.";
+        }
+        if (lower.contains("hello") || lower.contains("hi ") || lower.equals("hi")) {
+            return "Hello! I am your Smart Agriculture assistant. Ask me about crops, irrigation, soil health, pests, weather, market decisions, livestock, farm equipment, or government schemes.";
+        }
+        return "I can help answer that question, but I need a little more context. Include the crop or animal, location and season, growth stage, symptoms or measurements, and what result you want, and I will give a practical answer while noting any uncertainty.";
     }
 }

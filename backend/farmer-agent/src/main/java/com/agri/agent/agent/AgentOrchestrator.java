@@ -43,29 +43,47 @@ public class AgentOrchestrator {
     public AgentResponse process(AgentRequest r, Long farmerId, String authorization){
         String id=(r.conversationId()==null||r.conversationId().isBlank())
             ?UUID.randomUUID().toString():r.conversationId();
-        var farmData = farm.build(r.farmId(), farmerId, authorization);
         memory.saveConversation(id, farmerId, r.farmId());
         memory.saveEvent(farmerId, r.farmId(), null, "FARMER_QUERY", r.message());
         executor.executePlan(planner.plan(r.message()));
 
+        String farmJson = "No farm has been selected.";
         String cropData;
         String sensorData;
         String weatherData;
         String historicalData;
-        try { cropData = crop.build(r.farmId(), authorization); }
-        catch (RuntimeException exception) { cropData = "Crop data unavailable."; }
-        try { sensorData = sensor.build(r.farmId(), authorization); }
-        catch (RuntimeException exception) { sensorData = "Sensor data unavailable."; }
-        try { weatherData = weather.build(farmData, authorization); }
-        catch (RuntimeException exception) { weatherData = "Weather data unavailable."; }
-        try { historicalData = history.build(r.farmId(), farmerId); }
-        catch (RuntimeException exception) { historicalData = "Historical data unavailable."; }
+        try {
+            if (r.farmId() == null) {
+                farmJson = "General agricultural question; farm data was not requested.";
+                cropData = "No farm selected; crop data unavailable.";
+                sensorData = "No farm selected; sensor data unavailable.";
+                weatherData = "No farm selected; weather data unavailable.";
+                historicalData = "No farm selected; historical data unavailable.";
+            } else {
+                var farmData = farm.build(r.farmId(), farmerId, authorization);
+                farmJson = farm.asJson(farmData);
+                try { cropData = crop.build(r.farmId(), authorization); }
+                catch (RuntimeException exception) { cropData = "Crop data unavailable."; }
+                try { sensorData = sensor.build(r.farmId(), authorization); }
+                catch (RuntimeException exception) { sensorData = "Sensor data unavailable."; }
+                try { weatherData = weather.build(farmData, authorization); }
+                catch (RuntimeException exception) { weatherData = "Weather data unavailable."; }
+                try { historicalData = history.build(r.farmId(), farmerId); }
+                catch (RuntimeException exception) { historicalData = "Historical data unavailable."; }
+            }
+        } catch (RuntimeException exception) {
+            farmJson = "Farm data unavailable.";
+            cropData = "Crop data unavailable.";
+            sensorData = "Sensor data unavailable.";
+            weatherData = "Weather data unavailable.";
+            historicalData = "Historical data unavailable.";
+        }
 
         FarmContext context = new FarmContext(
                 farmerId,
                 r.farmId(),
                 null,
-                farm.asJson(farmData),
+                farmJson,
                 cropData,
                 sensorData,
                 weatherData,

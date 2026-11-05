@@ -49,6 +49,13 @@ class FarmerAgentAiServiceTest {
     }
 
     @Test
+    void generalQuestionReceivesAUsefulFallback() {
+        String answer = service.directFallback("What government subsidy is available?");
+        assertTrue(answer.toLowerCase().contains("eligibility"));
+        assertTrue(answer.toLowerCase().contains("official"));
+    }
+
+    @Test
     void promptIncludesTheActualCustomerQuestion() {
         PromptService prompts = new PromptService();
         FarmContext context = new FarmContext(1L, 10L, null,
