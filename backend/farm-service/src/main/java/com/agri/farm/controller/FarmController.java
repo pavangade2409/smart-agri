@@ -2,12 +2,14 @@ package com.agri.farm.controller;
 
 import com.agri.farm.dto.FarmRequest;
 import com.agri.farm.dto.FarmResponse;
+import com.agri.farm.security.FarmerPrincipal;
 import com.agri.farm.service.FarmService;
 
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import org.springframework.web.bind.annotation.*;
 
@@ -31,13 +33,15 @@ public class FarmController {
     createFarm(
             @Valid
             @RequestBody
-            FarmRequest request) {
+            FarmRequest request,
+            @AuthenticationPrincipal FarmerPrincipal principal) {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(
                         farmService.createFarm(
-                                request
+                                request,
+                                principal.userId()
                         )
                 );
     }
@@ -45,32 +49,25 @@ public class FarmController {
     @GetMapping("/{farmId}")
     public ResponseEntity<FarmResponse>
     getFarm(
-            @PathVariable Long farmId) {
+            @PathVariable Long farmId,
+            @AuthenticationPrincipal FarmerPrincipal principal) {
 
         return ResponseEntity.ok(
                 farmService.getFarm(
-                        farmId
+                        farmId,
+                        principal.userId()
                 )
         );
     }
 
-    @GetMapping
+    @GetMapping("/mine")
     public ResponseEntity<List<FarmResponse>>
-    getAllFarms() {
-
-        return ResponseEntity.ok(
-                farmService.getAllFarms()
-        );
-    }
-
-    @GetMapping("/farmer/{farmerId}")
-    public ResponseEntity<List<FarmResponse>>
-    getFarmsByFarmer(
-            @PathVariable Long farmerId) {
+    getMyFarms(
+            @AuthenticationPrincipal FarmerPrincipal principal) {
 
         return ResponseEntity.ok(
                 farmService.getFarmsByFarmer(
-                        farmerId
+                        principal.userId()
                 )
         );
     }
@@ -82,12 +79,14 @@ public class FarmController {
 
             @Valid
             @RequestBody
-            FarmRequest request) {
+            FarmRequest request,
+            @AuthenticationPrincipal FarmerPrincipal principal) {
 
         return ResponseEntity.ok(
                 farmService.updateFarm(
                         farmId,
-                        request
+                        request,
+                        principal.userId()
                 )
         );
     }
@@ -95,10 +94,12 @@ public class FarmController {
     @DeleteMapping("/{farmId}")
     public ResponseEntity<Void>
     deleteFarm(
-            @PathVariable Long farmId) {
+            @PathVariable Long farmId,
+            @AuthenticationPrincipal FarmerPrincipal principal) {
 
         farmService.deleteFarm(
-                farmId
+                farmId,
+                principal.userId()
         );
 
         return ResponseEntity

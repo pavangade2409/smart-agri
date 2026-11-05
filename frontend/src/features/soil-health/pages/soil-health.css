@@ -1,0 +1,43 @@
+.soil-health-page { max-width: 1200px; margin: 0 auto; }
+.soil-health-page__header,.npk-history__heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.5rem; }
+.soil-health-page__eyebrow { margin-bottom: .35rem; color: var(--accent-color); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.soil-health-page h2 { font-size: 2rem; }
+.soil-health-page__header p:not(.soil-health-page__eyebrow) { margin-top: .5rem; color: var(--text-light); }
+.soil-health-farm-picker,.npk-form label { display: grid; gap: .35rem; color: var(--text-light); font-size: .85rem; font-weight: 600; }
+.soil-health-farm-picker select,.npk-form input,.npk-form select { min-width: 0; padding: .65rem; border: 1px solid var(--border-color); border-radius: 6px; background: #fff; color: var(--text-dark); font: inherit; }
+.npk-form,.npk-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 12px; background: #fff; }
+.npk-form__title,.npk-filters h3 { grid-column: 1 / -1; margin: 0; color: var(--text-dark); }
+.npk-form__error,.npk-form__note { grid-column: 1 / -1; margin: 0; }
+.npk-form__error { color: #b42318; }
+.npk-form__note { color: var(--text-light); font-size: .88rem; }
+.npk-form button { justify-self: start; padding: .7rem 1rem; border: 0; border-radius: 6px; background: var(--primary-color); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.npk-form button:disabled { opacity: .6; cursor: not-allowed; }
+.npk-history { margin-top: 2.5rem; }
+.npk-filters { margin-top: 1.5rem; }
+.npk-filters label,.npk-comparison__filters label { display: grid; gap: .35rem; color: var(--text-light); font-size: .85rem; font-weight: 600; }
+.npk-filters input,.npk-filters select,.npk-comparison__filters select { min-width: 0; padding: .65rem; border: 1px solid var(--border-color); border-radius: 6px; background: #fff; color: var(--text-dark); font: inherit; }
+.npk-latest,.npk-recommendation { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 12px; background: #fff; }
+.npk-latest p,.npk-recommendation p { margin: .5rem 0; color: var(--text-light); }
+.npk-recommendation { display: block; margin-top: 2rem; }
+.npk-card__metadata { display: grid; gap: .35rem; margin-bottom: 1rem; color: var(--text-light); font-size: .8rem; }
+.npk-card__metadata strong { color: var(--primary-color); }
+.npk-history__heading { align-items: center; }
+.npk-history__heading h3 { font-size: 1.5rem; }
+.npk-history__heading > span { color: var(--text-light); }
+.npk-history__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.npk-card,.soil-health-empty { padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 12px; background: #fff; }
+.npk-card__nutrients { display: grid; grid-template-columns: repeat(3, 1fr); gap: .65rem; }
+.npk-card__nutrients div { display: grid; gap: .35rem; }
+.npk-card__nutrients span,.npk-card p,.npk-card > small { color: var(--text-light); font-size: .8rem; }
+.npk-card__nutrients strong { color: var(--primary-color); font-size: 1rem; overflow-wrap: anywhere; }
+.npk-card__nutrients small { font-size: .7rem; font-weight: 500; }
+.npk-card p { margin: 1rem 0 .5rem; }
+.npk-card__source { display: inline-block; margin-right: .5rem; padding: .3rem .5rem; border-radius: 999px; background: var(--bg-lighter); color: var(--primary-color); font-size: .72rem; font-weight: 700; }
+.npk-comparison { margin-top: 2rem; padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 12px; background: #fff; }
+.npk-comparison__filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.npk-comparison__table-wrap { overflow-x: auto; }
+.npk-comparison__table { width: 100%; border-collapse: collapse; text-align: left; }
+.npk-comparison__table th,.npk-comparison__table td { padding: .7rem; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+.npk-comparison__table th { color: var(--text-light); font-size: .8rem; }
+.soil-health-empty { color: var(--text-light); }
+@media (max-width: 640px) { .soil-health-page__header { align-items: stretch; flex-direction: column; } .npk-card__nutrients { grid-template-columns: 1fr; } .npk-latest { flex-direction: column; } }

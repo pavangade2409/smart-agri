@@ -8,6 +8,9 @@ import { CropsPage } from "../features/crop/pages/CropsPage";
 import { SensorsPage } from "../features/sensor/pages/SensorsPage";
 import { WeatherPage } from "../features/weather/pages/WeatherPage";
 import { FarmerAgentPage } from "../features/agent/pages/FarmerAgentPage";
+import { SoilHealthPage } from "../features/soil-health/pages/SoilHealthPage";
+import { IrrigationPage } from "../features/irrigation/IrrigationPage";
+import { CropDiseasePage } from "../features/crop/pages/CropDiseasePage";
 
 function isAuthenticated() {
   return Boolean(sessionStorage.getItem("access_token"));
@@ -50,6 +53,10 @@ export const router = createBrowserRouter([
         element: <SensorsPage />,
       },
       {
+        path: "soil-health",
+        element: <SoilHealthPage />,
+      },
+      {
         path: "weather",
         element: <WeatherPage />,
       },
@@ -59,7 +66,11 @@ export const router = createBrowserRouter([
       },
       {
         path: "irrigation",
-        element: <div>Irrigation Page - Coming Soon</div>,
+        element: <IrrigationPage />,
+      },
+      {
+        path: "crop-disease",
+        element: <CropDiseasePage />,
       },
     ],
   },

@@ -9,11 +9,27 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.RestClientException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class SensorExceptionHandler {
+
+    @ExceptionHandler(
+            RestClientException.class
+    )
+    public ResponseEntity<Map<String, Object>>
+    handleServiceUnavailable(
+            RestClientException ex,
+            HttpServletRequest request) {
+        return buildError(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "OWNERSHIP_SERVICE_UNAVAILABLE",
+                "Farm or crop ownership could not be verified",
+                request.getRequestURI()
+        );
+    }
 
     @ExceptionHandler(
             ResourceNotFoundException.class

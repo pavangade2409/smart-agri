@@ -13,7 +13,7 @@ public class CreateSensorRequest {
     private String sensorCode;
 
     @NotNull
-    private UUID farmId;
+    private Long farmId;
 
     private UUID zoneId;
 
@@ -38,11 +38,11 @@ public class CreateSensorRequest {
         this.sensorCode = sensorCode;
     }
 
-    public UUID getFarmId() {
+    public Long getFarmId() {
         return farmId;
     }
 
-    public void setFarmId(UUID farmId) {
+    public void setFarmId(Long farmId) {
         this.farmId = farmId;
     }
 

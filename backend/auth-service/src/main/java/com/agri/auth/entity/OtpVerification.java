@@ -5,7 +5,10 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "otp_verifications")
+@Table(
+        name = "otp_verifications",
+        indexes = @Index(name = "idx_otp_phone_created", columnList = "phone, created_at")
+)
 public class OtpVerification {
 
     @Id

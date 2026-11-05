@@ -3,7 +3,12 @@ package com.agri.agent.controller;
 import com.agri.agent.agent.AgentOrchestrator;
 import com.agri.agent.dto.AgentRequest;
 import com.agri.agent.dto.AgentResponse;
+import com.agri.agent.security.AgentPrincipal;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,20 +23,16 @@ public class FarmerAgentController {
 
     @PostMapping(
             value = "/ask",
-            consumes = "application/json",
-            produces = "application/json"
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
     )
     public ResponseEntity<AgentResponse> ask(
-            @RequestBody AgentRequest request) {
-
-        System.out.println("========== AGENT REQUEST ==========");
-        System.out.println("farmerId = " + request.farmerId());
-        System.out.println("farmId   = " + request.farmId());
-        System.out.println("plotId   = " + request.plotId());
-        System.out.println("message  = " + request.message());
-        System.out.println("===================================");
-
-        return ResponseEntity.ok(orchestrator.process(request));
+            @Valid @RequestBody AgentRequest request,
+            @AuthenticationPrincipal AgentPrincipal principal,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
+        return ResponseEntity.ok(
+                orchestrator.process(request, principal.userId(), authorization)
+        );
     }
 
     @GetMapping("/health")

@@ -11,6 +11,7 @@ export interface RegisterRequest {
   firstName: string;
   lastName?: string;
   phone: string;
+  otp: string;
 }
 
 export interface SendOtpRequest {
@@ -52,6 +53,13 @@ export const authApi = {
 
   async sendOtp(request: SendOtpRequest): Promise<void> {
     await httpClient.post<ApiEnvelope<void>>("/api/auth/otp/send", request);
+  },
+
+  async sendRegistrationOtp(request: SendOtpRequest): Promise<void> {
+    await httpClient.post<ApiEnvelope<void>>(
+      "/api/auth/otp/register/send",
+      request
+    );
   },
 
   async verifyOtp(request: VerifyOtpRequest): Promise<LoginResponse> {

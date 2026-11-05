@@ -11,6 +11,8 @@ export interface Crop {
   season: Season;
   durationDays: number;
   status: CropStatus;
+  minPh?: number | null;
+  maxPh?: number | null;
   description?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -27,3 +29,40 @@ export interface CropClimateRequirement {
   maxRainfall: number;
   waterRequirement: number;
 }
+
+export type CropGrowthStage =
+  | "PLANNED"
+  | "SEEDING"
+  | "GERMINATION"
+  | "VEGETATIVE"
+  | "FLOWERING"
+  | "FRUITING"
+  | "MATURING"
+  | "HARVESTED";
+
+export interface CropPlanting {
+  id: string;
+  farmId: number;
+  cropId: string;
+  cropName: string;
+  variety: string | null;
+  area: number;
+  sowingDate: string;
+  growthStage: CropGrowthStage;
+  harvestDate: string | null;
+  harvestQuantity: number | null;
+  archived: boolean;
+}
+
+export interface CropPlantingRequest {
+  farmId: number;
+  cropId: string;
+  variety?: string;
+  area: number;
+  sowingDate: string;
+  growthStage: CropGrowthStage;
+  harvestDate?: string;
+  harvestQuantity?: number;
+}
+
+export type CropPlantingUpdateRequest = Omit<CropPlantingRequest, "cropId">;

@@ -13,10 +13,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import org.springframework.stereotype.Component;
 
 import org.springframework.web.filter.OncePerRequestFilter;
+import io.jsonwebtoken.JwtException;
 
 import java.io.IOException;
 
@@ -58,12 +60,6 @@ public class JwtAuthenticationFilter
                 )
                 || path.equals(
                     "/api/auth/otp/verify"
-                )
-                || path.equals(
-                    "/api/auth/users"
-                )
-                || path.startsWith(
-                    "/h2-console/"
                 )
                 || path.equals(
                     "/actuator/health"
@@ -129,7 +125,9 @@ public class JwtAuthenticationFilter
                 if (jwtService.isTokenValid(
                         token,
                         userDetails.getUsername()
-                )) {
+                )
+                        && userDetails.isEnabled()
+                        && userDetails.isAccountNonLocked()) {
 
 
                     UsernamePasswordAuthenticationToken authentication =
@@ -149,10 +147,14 @@ public class JwtAuthenticationFilter
                 }
             }
 
-        } catch (Exception e) {
-
-            // Invalid JWT.
-            // Continue request.
+        } catch (JwtException | IllegalArgumentException
+                | UsernameNotFoundException exception) {
+            SecurityContextHolder.clearContext();
+            response.sendError(
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "Invalid authentication token"
+            );
+            return;
         }
 
 

@@ -8,23 +8,28 @@ import java.util.List;
 public interface PlotService {
 
     PlotResponse createPlot(
-            PlotRequest request
+            PlotRequest request,
+            Long farmerId
     );
 
     PlotResponse getPlot(
-            Long plotId
+            Long plotId,
+            Long farmerId
     );
 
     List<PlotResponse> getPlotsByFarm(
-            Long farmId
+            Long farmId,
+            Long farmerId
     );
 
     PlotResponse updatePlot(
             Long plotId,
-            PlotRequest request
+            PlotRequest request,
+            Long farmerId
     );
 
     void deletePlot(
-            Long plotId
+            Long plotId,
+            Long farmerId
     );
 }

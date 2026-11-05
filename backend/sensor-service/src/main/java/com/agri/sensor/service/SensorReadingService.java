@@ -8,10 +8,16 @@ import com.agri.sensor.dto.response.SensorReadingResponse;
 public interface SensorReadingService {
 
     SensorReadingResponse record(
-            SensorReadingRequest request
+            SensorReadingRequest request,
+            Long farmerId,
+            String role,
+            String authorization
     );
 
     SensorReadingResponse getLatest(
-            UUID sensorId
+            UUID sensorId,
+            Long farmerId,
+            String role,
+            String authorization
     );
 }

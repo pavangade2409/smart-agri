@@ -19,4 +19,18 @@
 .crops-empty-state > span { display: block; margin-bottom: .75rem; font-size: 2.5rem; }
 .crops-empty-state p { margin-top: .5rem; color: var(--text-light); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.crop-plantings { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color); }
+.crop-plantings__header { margin-bottom: 1.25rem; }
+.crop-plantings__header h2 { font-size: 1.5rem; }
+.crop-plantings__header p:not(.crops-page__eyebrow) { margin-top: .4rem; color: var(--text-light); }
+.crop-planting-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 12px; background: #fff; }
+.crop-planting-form label { display: grid; gap: .35rem; color: var(--text-light); font-size: .85rem; font-weight: 600; }
+.crop-planting-form input,.crop-planting-form select { min-width: 0; padding: .6rem; border: 1px solid var(--border-color); border-radius: 6px; background: #fff; color: var(--text-dark); font: inherit; }
+.crop-planting-form__error { grid-column: 1 / -1; color: #b42318; }
+.crop-planting-form button,.crop-planting-card button { justify-self: start; padding: .65rem 1rem; border: 0; border-radius: 6px; background: var(--primary-color); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.crop-planting-form button:disabled,.crop-planting-card button:disabled { opacity: .6; cursor: not-allowed; }
+.crop-plantings__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.crop-planting-card { display: grid; gap: .65rem; padding: 1.1rem; border: 1px solid var(--border-color); border-radius: 10px; background: #fff; }
+.crop-planting-card p,.crop-plantings__empty { color: var(--text-light); font-size: .9rem; }
+.crop-planting-card button { margin-top: .25rem; background: #f7faf7; border: 1px solid var(--border-color); color: var(--primary-color); }
 @media (max-width: 640px) { .crops-page__header { align-items: stretch; flex-direction: column; } }

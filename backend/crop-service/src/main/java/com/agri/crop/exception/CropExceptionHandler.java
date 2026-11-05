@@ -6,6 +6,8 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -16,6 +18,22 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class CropExceptionHandler {
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(CropExceptionHandler.class);
+
+    @ExceptionHandler(FarmServiceUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> handleFarmServiceUnavailable(
+            FarmServiceUnavailableException ex,
+            HttpServletRequest request) {
+        LOGGER.warn("Farm ownership service is unavailable");
+        return buildError(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "FARM_SERVICE_UNAVAILABLE",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+    }
 
     @ExceptionHandler(CropNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleNotFound(
@@ -103,6 +121,10 @@ public class CropExceptionHandler {
             Exception ex,
             HttpServletRequest request) {
 
+        LOGGER.error(
+                "Unhandled crop-service request error: {}",
+                ex.getClass().getSimpleName()
+        );
         return buildError(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "INTERNAL_SERVER_ERROR",

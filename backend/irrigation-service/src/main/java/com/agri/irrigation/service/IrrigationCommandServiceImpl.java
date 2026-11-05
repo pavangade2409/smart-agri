@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.agri.irrigation.client.DeviceClient;
+import com.agri.irrigation.client.FarmOwnershipClient;
 
 import com.agri.irrigation.decision.IrrigationDecision;
 import com.agri.irrigation.decision.IrrigationDecisionEngine;
@@ -39,22 +40,28 @@ public class IrrigationCommandServiceImpl
     private final IrrigationDecisionEngine decisionEngine;
 
     private final DeviceClient deviceClient;
+    private final FarmOwnershipClient farmOwnershipClient;
 
     public IrrigationCommandServiceImpl(
             IrrigationZoneRepository zoneRepository,
             IrrigationExecutionRepository executionRepository,
             IrrigationDecisionEngine decisionEngine,
-            DeviceClient deviceClient) {
+            DeviceClient deviceClient,
+            FarmOwnershipClient farmOwnershipClient) {
 
         this.zoneRepository = zoneRepository;
         this.executionRepository = executionRepository;
         this.decisionEngine = decisionEngine;
         this.deviceClient = deviceClient;
+        this.farmOwnershipClient = farmOwnershipClient;
     }
 
     @Override
     public IrrigationCommandResponse execute(
-            IrrigationCommandRequest request) {
+            IrrigationCommandRequest request,
+            Long farmerId,
+            String role,
+            String authorization) {
 
         /*
          * STEP 1
@@ -70,6 +77,16 @@ public class IrrigationCommandServiceImpl
                                         + request.getZoneId()
                         )
                 );
+        if (!"ADMIN".equals(role)) {
+            if (zone.getFarmId() == null) {
+                throw new ResourceNotFoundException("Irrigation zone not found");
+            }
+            farmOwnershipClient.requireOwnedFarm(
+                    zone.getFarmId(),
+                    farmerId,
+                    authorization
+            );
+        }
 
         /*
          * STEP 2

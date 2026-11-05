@@ -30,6 +30,12 @@ export const Sidebar = () => {
           📡 Sensors
         </NavLink>
         <NavLink
+          to="/soil-health"
+          className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")}
+        >
+          🧪 Soil Health / NPK
+        </NavLink>
+        <NavLink
           to="/weather"
           className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")}
         >
@@ -40,6 +46,12 @@ export const Sidebar = () => {
           className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")}
         >
           💧 Irrigation
+        </NavLink>
+        <NavLink
+          to="/crop-disease"
+          className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")}
+        >
+          🩺 Crop Disease
         </NavLink>
         <NavLink
           to="/farmer-agent"

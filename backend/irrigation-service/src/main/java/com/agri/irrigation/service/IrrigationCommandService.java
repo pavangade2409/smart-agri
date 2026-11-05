@@ -6,6 +6,9 @@ import com.agri.irrigation.dto.response.IrrigationCommandResponse;
 public interface IrrigationCommandService {
 
     IrrigationCommandResponse execute(
-            IrrigationCommandRequest request
+            IrrigationCommandRequest request,
+            Long farmerId,
+            String role,
+            String authorization
     );
 }

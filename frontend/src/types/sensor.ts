@@ -4,7 +4,7 @@ export type SensorType = "TEMPERATURE" | "HUMIDITY" | "SOIL_MOISTURE" | "pH" | "
 export interface Sensor {
   id: string;
   sensorCode: string;
-  farmId: string;
+  farmId: number;
   zoneId?: string;
   sensorType: SensorType;
   unit: string;

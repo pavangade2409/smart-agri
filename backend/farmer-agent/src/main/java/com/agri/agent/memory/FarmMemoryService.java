@@ -20,9 +20,23 @@ public class FarmMemoryService {
     }
 
     public void saveConversation(String id, Long farmerId, Long farmId){
-        if(conversations.findByConversationId(id).isPresent()) return;
+        var existing = conversations.findByConversationId(id);
+        if (existing.isPresent()) {
+            Conversation conversation = existing.get();
+            if (!farmerId.equals(conversation.getFarmerId())
+                    || !farmId.equals(conversation.getFarmId())) {
+                throw new ConversationAccessException();
+            }
+            return;
+        }
         Conversation c=new Conversation();
         c.setConversationId(id); c.setFarmerId(farmerId); c.setFarmId(farmId);
         conversations.save(c);
+    }
+
+    public static class ConversationAccessException extends RuntimeException {
+        public ConversationAccessException() {
+            super("Conversation not found");
+        }
     }
 }

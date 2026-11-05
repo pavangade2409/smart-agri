@@ -8,14 +8,14 @@ import java.util.List;
 public interface FarmService {
 
     FarmResponse createFarm(
-            FarmRequest request
+            FarmRequest request,
+            Long farmerId
     );
 
     FarmResponse getFarm(
-            Long farmId
+            Long farmId,
+            Long farmerId
     );
-
-    List<FarmResponse> getAllFarms();
 
     List<FarmResponse> getFarmsByFarmer(
             Long farmerId
@@ -23,10 +23,12 @@ public interface FarmService {
 
     FarmResponse updateFarm(
             Long farmId,
-            FarmRequest request
+            FarmRequest request,
+            Long farmerId
     );
 
     void deleteFarm(
-            Long farmId
+            Long farmId,
+            Long farmerId
     );
 }

@@ -8,9 +8,12 @@ export const DashboardPage = () => {
   const {
     farms,
     crops,
+    cropPlantings,
     sensors,
     zones,
     latestReading,
+    currentWeather,
+    weatherFarmName,
     isLoading,
     isError,
     error,
@@ -42,6 +45,12 @@ export const DashboardPage = () => {
   ).length;
 
   const moisture = latestReading?.value ?? null;
+  const activeCropPlantings = cropPlantings.filter(
+    (planting) => planting.growthStage !== "HARVESTED"
+  );
+  const harvestedCropPlantings = cropPlantings.filter(
+    (planting) => planting.growthStage === "HARVESTED"
+  );
 
   return (
     <div className="dashboard-container dashboard-page">
@@ -68,9 +77,16 @@ export const DashboardPage = () => {
 
         <DashboardCard
           icon="🌱"
-          title="Crops"
-          value={crops.length}
-          description="Active crops"
+          title="Active farm crops"
+          value={activeCropPlantings.length}
+          description="Unarchived plantings not yet harvested"
+        />
+
+        <DashboardCard
+          icon="🌾"
+          title="Harvested crops"
+          value={harvestedCropPlantings.length}
+          description="Harvest records in active farm crop history"
         />
 
         <DashboardCard
@@ -92,6 +108,22 @@ export const DashboardPage = () => {
             latestReading
               ? `Status: ${latestReading.status}`
               : "No reading available"
+          }
+        />
+
+        <DashboardCard
+          icon="🌦️"
+          title="Live weather"
+          value={
+            currentWeather?.temperatureCelsius !== null
+              && currentWeather?.temperatureCelsius !== undefined
+              ? `${currentWeather.temperatureCelsius}°C`
+              : "--"
+          }
+          description={
+            currentWeather
+              ? `${weatherFarmName}: ${currentWeather.weatherCondition ?? "Condition unavailable"}`
+              : "No farm with coordinates available"
           }
         />
 
@@ -144,6 +176,11 @@ export const DashboardPage = () => {
               <strong>
                 {crops.length} available
               </strong>
+            </li>
+
+            <li>
+              <span>Active crop plantings</span>
+              <strong>{activeCropPlantings.length}</strong>
             </li>
 
             <li>

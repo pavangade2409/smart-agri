@@ -8,10 +8,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.agri.sensor.dto.request.CreateSensorRequest;
 import com.agri.sensor.dto.response.SensorResponse;
+import com.agri.sensor.dto.response.SensorObservationResponse;
+import com.agri.sensor.client.FarmOwnershipClient;
 import com.agri.sensor.entity.Sensor;
 import com.agri.sensor.enums.SensorStatus;
 import com.agri.sensor.exception.ResourceNotFoundException;
 import com.agri.sensor.repository.SensorRepository;
+import com.agri.sensor.repository.SensorReadingRepository;
+import com.agri.sensor.entity.SensorReading;
 
 @Service
 @Transactional
@@ -19,17 +23,31 @@ public class SensorServiceImpl
         implements SensorService {
 
     private final SensorRepository sensorRepository;
+    private final FarmOwnershipClient farmOwnershipClient;
+    private final SensorReadingRepository readingRepository;
 
     public SensorServiceImpl(
-            SensorRepository sensorRepository) {
-
-        this.sensorRepository =
-                sensorRepository;
+            SensorRepository sensorRepository,
+            FarmOwnershipClient farmOwnershipClient,
+            SensorReadingRepository readingRepository) {
+        this.sensorRepository = sensorRepository;
+        this.farmOwnershipClient = farmOwnershipClient;
+        this.readingRepository = readingRepository;
     }
 
     @Override
     public SensorResponse create(
-            CreateSensorRequest request) {
+            CreateSensorRequest request,
+            Long farmerId,
+            String role,
+            String authorization) {
+        if (!"ADMIN".equals(role)) {
+            farmOwnershipClient.requireOwnedFarm(
+                    request.getFarmId(),
+                    farmerId,
+                    authorization
+            );
+        }
 
         String sensorCode =
                 request.getSensorCode()
@@ -72,7 +90,10 @@ public class SensorServiceImpl
     @Override
     @Transactional(readOnly = true)
     public SensorResponse getById(
-            UUID id) {
+            UUID id,
+            Long farmerId,
+            String role,
+            String authorization) {
 
         Sensor sensor =
                 sensorRepository
@@ -83,17 +104,29 @@ public class SensorServiceImpl
                                                 + id
                                 )
                         );
-
+        requireSensorAccess(sensor, farmerId, role, authorization);
         return toResponse(sensor);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<SensorResponse> getAll() {
-        return sensorRepository.findAll()
-                .stream()
-                .map(this::toResponse)
-                .toList();
+    public List<SensorResponse> getAll(
+            Long farmerId,
+            String role,
+            String authorization) {
+        List<Sensor> sensors;
+        if ("ADMIN".equals(role)) {
+            sensors = sensorRepository.findAll();
+        } else {
+            List<Long> farmIds = farmOwnershipClient.getOwnedFarmIds(authorization);
+            sensors = farmIds.isEmpty()
+                            ? List.of()
+                            : sensorRepository.findAllByFarmIdIn(farmIds);
+        }
+        return sensors
+                        .stream()
+                        .map(this::toResponse)
+                        .toList();
     }
 
     private SensorResponse toResponse(
@@ -147,8 +180,14 @@ public class SensorServiceImpl
     @Override
     @Transactional(readOnly = true)
     public SensorResponse getSensorByFarmAndZone(
-            UUID farmId,
-            UUID zoneId) {
+            Long farmId,
+            UUID zoneId,
+            Long farmerId,
+            String role,
+            String authorization) {
+        if (!"ADMIN".equals(role)) {
+            farmOwnershipClient.requireOwnedFarm(farmId, farmerId, authorization);
+        }
 
         Sensor sensor =
                 sensorRepository
@@ -167,5 +206,51 @@ public class SensorServiceImpl
                         );
 
         return toResponse(sensor);
+    }
+
+    private void requireSensorAccess(
+            Sensor sensor,
+            Long farmerId,
+            String role,
+            String authorization) {
+        if (!"ADMIN".equals(role)) {
+            if (sensor.getFarmId() == null) {
+                throw new ResourceNotFoundException("Sensor not found");
+            }
+            farmOwnershipClient.requireOwnedFarm(
+                    sensor.getFarmId(),
+                    farmerId,
+                    authorization
+            );
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SensorObservationResponse> getLatestReadingsForFarm(
+            Long farmId,
+            Long farmerId,
+            String role,
+            String authorization) {
+        if (!"ADMIN".equals(role)) {
+            farmOwnershipClient.requireOwnedFarm(farmId, farmerId, authorization);
+        }
+        return sensorRepository.findAllByFarmIdIn(List.of(farmId)).stream()
+                .map(sensor -> {
+                    SensorReading reading = readingRepository
+                            .findTopBySensorIdOrderByMeasuredAtDesc(sensor.getId())
+                            .orElse(null);
+                    return new SensorObservationResponse(
+                            sensor.getId(),
+                            sensor.getSensorCode(),
+                            sensor.getSensorType(),
+                            sensor.getUnit(),
+                            sensor.getStatus(),
+                            reading == null ? null : reading.getValue(),
+                            reading == null ? null : reading.getMeasuredAt(),
+                            reading == null ? null : reading.getStatus()
+                    );
+                })
+                .toList();
     }
 }

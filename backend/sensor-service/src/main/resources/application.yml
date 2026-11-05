@@ -1,6 +1,15 @@
 server:
   port: ${PORT:8083}
 
+jwt:
+  secret: ${JWT_SECRET}
+
+services:
+  farm:
+    base-url: ${FARM_SERVICE_URL:${SERVICE_SCHEME:http}://${FARM_SERVICE_HOST:localhost:8082}}
+  crop:
+    base-url: ${CROP_SERVICE_URL:${SERVICE_SCHEME:http}://${CROP_SERVICE_HOST:localhost:8085}}
+
 spring:
 
   application:
@@ -20,7 +29,7 @@ spring:
 
   h2:
     console:
-      enabled: true
+      enabled: false
       path: /h2-console
 
   flyway:

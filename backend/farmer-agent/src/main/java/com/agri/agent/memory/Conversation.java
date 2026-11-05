@@ -20,4 +20,6 @@ public class Conversation {
     public void setConversationId(String v){conversationId=v;}
     public void setFarmerId(Long v){farmerId=v;}
     public void setFarmId(Long v){farmId=v;}
+    public Long getFarmerId(){return farmerId;}
+    public Long getFarmId(){return farmId;}
 }

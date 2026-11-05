@@ -33,6 +33,13 @@ public class AgentOrchestrator {
         this.prompts=prompts;this.ai=ai;this.response=response;this.memory=memory;
     }
 
+    private String questionPrompt(String message, String language) {
+        if (language == null || language.isBlank()) {
+            return message;
+        }
+        return message + "\nPreferred response language: " + language;
+    }
+
     public AgentResponse process(AgentRequest r, Long farmerId, String authorization){
         String id=(r.conversationId()==null||r.conversationId().isBlank())
             ?UUID.randomUUID().toString():r.conversationId();
@@ -71,7 +78,8 @@ public class AgentOrchestrator {
             knowledgeText = "No matching agricultural knowledge is currently available.";
         }
         String answer = response.clean(
-                ai.ask(prompts.user(context, knowledgeText, r.message()), r.message())
+                ai.ask(prompts.user(context, knowledgeText, questionPrompt(r.message(), r.language()))
+                , r.message())
         );
         memory.saveEvent(farmerId, r.farmId(), null, "AGENT_RESPONSE", answer);
         return new AgentResponse(

@@ -27,10 +27,18 @@ public record RegisterRequest(
     @Size(max = 100)
     String lastName,
 
+    @NotBlank(message = "Phone number is required")
     @Pattern(
         regexp = "^[0-9]{10}$",
         message = "Phone must contain 10 digits"
     )
-    String phone
+    String phone,
+
+    @NotBlank(message = "Verification code is required")
+    @Pattern(
+        regexp = "^[0-9]{6}$",
+        message = "Verification code must contain 6 digits"
+    )
+    String otp
 ) {
 }

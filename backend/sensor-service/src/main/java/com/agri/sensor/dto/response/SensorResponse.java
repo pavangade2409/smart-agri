@@ -10,7 +10,7 @@ public class SensorResponse {
 
     private UUID id;
     private String sensorCode;
-    private UUID farmId;
+    private Long farmId;
     private UUID zoneId;
     private SensorType sensorType;
     private String unit;
@@ -40,11 +40,11 @@ public class SensorResponse {
         this.sensorCode = sensorCode;
     }
 
-    public UUID getFarmId() {
+    public Long getFarmId() {
         return farmId;
     }
 
-    public void setFarmId(UUID farmId) {
+    public void setFarmId(Long farmId) {
         this.farmId = farmId;
     }
 

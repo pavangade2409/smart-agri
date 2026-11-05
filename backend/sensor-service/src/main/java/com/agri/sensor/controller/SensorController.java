@@ -9,9 +9,13 @@ import org.springframework.web.bind.annotation.*;
 
 import com.agri.sensor.dto.request.CreateSensorRequest;
 import com.agri.sensor.dto.response.SensorResponse;
+import com.agri.sensor.dto.response.SensorObservationResponse;
 import com.agri.sensor.service.SensorService;
+import com.agri.sensor.security.SensorPrincipal;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 @RestController
 @RequestMapping("/api/v1/sensors")
@@ -29,39 +33,76 @@ public class SensorController {
     @PostMapping
     public ResponseEntity<SensorResponse> create(
             @Valid
-            @RequestBody
-            CreateSensorRequest request) {
+            @RequestBody CreateSensorRequest request,
+            @AuthenticationPrincipal SensorPrincipal principal,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(
-                        sensorService.create(request)
+                        sensorService.create(
+                                request,
+                                principal.userId(),
+                                principal.role(),
+                                authorization
+                        )
                 );
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<SensorResponse> getById(
-            @PathVariable UUID id) {
+            @PathVariable UUID id,
+            @AuthenticationPrincipal SensorPrincipal principal,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
 
         return ResponseEntity.ok(
-                sensorService.getById(id)
+                sensorService.getById(
+                        id,
+                        principal.userId(),
+                        principal.role(),
+                        authorization
+                )
         );
     }
 
     @GetMapping
-    public ResponseEntity<List<SensorResponse>> getAll() {
-        return ResponseEntity.ok(sensorService.getAll());
+    public ResponseEntity<List<SensorResponse>> getAll(
+            @AuthenticationPrincipal SensorPrincipal principal,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
+        return ResponseEntity.ok(sensorService.getAll(
+                principal.userId(),
+                principal.role(),
+                authorization
+        ));
     }
     @GetMapping("/farm/{farmId}/zone/{zoneId}")
     public ResponseEntity<SensorResponse> getByFarmAndZone(
-            @PathVariable UUID farmId,
-            @PathVariable UUID zoneId) {
+            @PathVariable Long farmId,
+            @PathVariable UUID zoneId,
+            @AuthenticationPrincipal SensorPrincipal principal,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
 
         return ResponseEntity.ok(
                 sensorService.getSensorByFarmAndZone(
                         farmId,
-                        zoneId
+                        zoneId,
+                        principal.userId(),
+                        principal.role(),
+                        authorization
                 )
         );
+    }
+
+    @GetMapping("/farm/{farmId}/latest-readings")
+    public ResponseEntity<List<SensorObservationResponse>> getLatestReadingsForFarm(
+            @PathVariable Long farmId,
+            @AuthenticationPrincipal SensorPrincipal principal,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
+        return ResponseEntity.ok(sensorService.getLatestReadingsForFarm(
+                farmId,
+                principal.userId(),
+                principal.role(),
+                authorization
+        ));
     }
 }

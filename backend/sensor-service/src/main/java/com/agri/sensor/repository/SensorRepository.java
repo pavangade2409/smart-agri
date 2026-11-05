@@ -1,6 +1,7 @@
 package com.agri.sensor.repository;
 
 import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,8 +21,10 @@ public interface SensorRepository
     );
 
     Optional<Sensor> findFirstByFarmIdAndZoneIdAndStatus(
-            UUID farmId,
+            Long farmId,
             UUID zoneId,
             SensorStatus status
     );
+
+    List<Sensor> findAllByFarmIdIn(List<Long> farmIds);
 }

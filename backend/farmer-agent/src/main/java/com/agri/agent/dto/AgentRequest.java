@@ -2,20 +2,20 @@ package com.agri.agent.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public record AgentRequest(
-
-        @NotNull(message = "farmerId is required")
-        Long farmerId,
-
         @NotNull(message = "farmId is required")
         Long farmId,
 
-        Long plotId,
-
+        @Size(max = 64, message = "conversationId must not exceed 64 characters")
         String conversationId,
 
         @NotBlank(message = "message is required")
-        String message
+        @Size(max = 2000, message = "message must not exceed 2000 characters")
+        String message,
+
+        @Size(max = 10, message = "language must not exceed 10 characters")
+        String language
 ) {
 }

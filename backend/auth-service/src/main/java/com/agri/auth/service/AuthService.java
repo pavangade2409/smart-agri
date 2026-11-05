@@ -20,6 +20,10 @@ public interface AuthService {
             String phone
     );
 
+    void sendRegistrationOtp(
+            String phone
+    );
+
     LoginResponse loginWithOtp(
             String phone,
             String otp

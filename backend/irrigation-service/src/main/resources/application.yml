@@ -1,6 +1,9 @@
 server:
   port: ${PORT:8086}
 
+jwt:
+  secret: ${JWT_SECRET}
+
 spring:
 
   application:
@@ -48,6 +51,9 @@ springdoc:
     path: /swagger-ui.html
 
 services:
+
+  farm:
+    base-url: ${SERVICE_SCHEME:http}://${FARM_SERVICE_HOST:localhost:8082}
 
   weather:
     base-url: ${SERVICE_SCHEME:http}://${WEATHER_SERVICE_HOST:localhost:8084}

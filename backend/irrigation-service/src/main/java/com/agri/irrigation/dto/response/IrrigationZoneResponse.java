@@ -6,7 +6,7 @@ import com.agri.irrigation.enums.ZoneStatus;
 
 public record IrrigationZoneResponse(
         UUID id,
-        UUID farmId,
+        Long farmId,
         String zoneCode,
         String zoneName,
         ZoneStatus status,

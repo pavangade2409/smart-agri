@@ -9,8 +9,11 @@ import org.springframework.web.bind.annotation.*;
 import com.agri.sensor.dto.request.SensorReadingRequest;
 import com.agri.sensor.dto.response.SensorReadingResponse;
 import com.agri.sensor.service.SensorReadingService;
+import com.agri.sensor.security.SensorPrincipal;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 @RestController
 @RequestMapping("/api/v1/sensor-readings")
@@ -28,14 +31,18 @@ public class SensorReadingController {
     @PostMapping
     public ResponseEntity<SensorReadingResponse> record(
             @Valid
-            @RequestBody
-            SensorReadingRequest request) {
+            @RequestBody SensorReadingRequest request,
+            @AuthenticationPrincipal SensorPrincipal principal,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(
                         readingService.record(
-                                request
+                                request,
+                                principal.userId(),
+                                principal.role(),
+                                authorization
                         )
                 );
     }
@@ -43,11 +50,16 @@ public class SensorReadingController {
     @GetMapping("/sensor/{sensorId}/latest")
     public ResponseEntity<SensorReadingResponse>
     getLatest(
-            @PathVariable UUID sensorId) {
+            @PathVariable UUID sensorId,
+            @AuthenticationPrincipal SensorPrincipal principal,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
 
         return ResponseEntity.ok(
                 readingService.getLatest(
-                        sensorId
+                        sensorId,
+                        principal.userId(),
+                        principal.role(),
+                        authorization
                 )
         );
     }

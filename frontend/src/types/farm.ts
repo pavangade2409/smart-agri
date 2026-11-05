@@ -5,6 +5,8 @@ export interface Farm {
   farmCode: string;
   name: string;
   location: string;
+  latitude: number | null;
+  longitude: number | null;
   areaAcres: number;
   status: FarmStatus;
   createdAt: string;

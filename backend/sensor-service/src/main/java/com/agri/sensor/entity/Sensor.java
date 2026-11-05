@@ -37,7 +37,7 @@ public class Sensor {
             name = "farm_id",
             nullable = false
     )
-    private UUID farmId;
+    private Long farmId;
 
     @Column(name = "zone_id")
     private UUID zoneId;
@@ -124,11 +124,11 @@ public class Sensor {
         this.sensorCode = sensorCode;
     }
 
-    public UUID getFarmId() {
+    public Long getFarmId() {
         return farmId;
     }
 
-    public void setFarmId(UUID farmId) {
+    public void setFarmId(Long farmId) {
         this.farmId = farmId;
     }
 

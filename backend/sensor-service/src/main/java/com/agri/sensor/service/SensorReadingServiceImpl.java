@@ -9,6 +9,7 @@ import com.agri.sensor.dto.request.SensorReadingRequest;
 import com.agri.sensor.dto.response.SensorReadingResponse;
 import com.agri.sensor.entity.Sensor;
 import com.agri.sensor.entity.SensorReading;
+import com.agri.sensor.client.FarmOwnershipClient;
 import com.agri.sensor.enums.ReadingStatus;
 import com.agri.sensor.enums.SensorStatus;
 import com.agri.sensor.exception.ResourceNotFoundException;
@@ -24,21 +25,27 @@ public class SensorReadingServiceImpl
 
     private final SensorReadingRepository
             readingRepository;
+    private final FarmOwnershipClient farmOwnershipClient;
 
     public SensorReadingServiceImpl(
             SensorRepository sensorRepository,
-            SensorReadingRepository readingRepository) {
+            SensorReadingRepository readingRepository,
+            FarmOwnershipClient farmOwnershipClient) {
 
         this.sensorRepository =
                 sensorRepository;
 
         this.readingRepository =
                 readingRepository;
+        this.farmOwnershipClient = farmOwnershipClient;
     }
 
     @Override
     public SensorReadingResponse record(
-            SensorReadingRequest request) {
+            SensorReadingRequest request,
+            Long farmerId,
+            String role,
+            String authorization) {
 
         UUID sensorId = request.getSensorId();
 		Sensor sensor =
@@ -51,6 +58,7 @@ public class SensorReadingServiceImpl
                                         + sensorId
                         )
                 );
+        requireSensorAccess(sensor, farmerId, role, authorization);
 
         if (sensor.getStatus()
                 != SensorStatus.ACTIVE) {
@@ -64,6 +72,14 @@ public class SensorReadingServiceImpl
 
             throw new IllegalArgumentException(
                     "Sensor value is required"
+            );
+        }
+        if (!Double.isFinite(request.getValue())
+                || request.getMeasuredAt() == null
+                || request.getMeasuredAt().isAfter(
+                        java.time.OffsetDateTime.now().plusMinutes(5))) {
+            throw new IllegalArgumentException(
+                    "Sensor reading value or timestamp is invalid"
             );
         }
 
@@ -101,15 +117,19 @@ public class SensorReadingServiceImpl
     @Override
     @Transactional(readOnly = true)
     public SensorReadingResponse getLatest(
-            UUID sensorId) {
+            UUID sensorId,
+            Long farmerId,
+            String role,
+            String authorization) {
 
-        sensorRepository.findById(sensorId)
+        Sensor sensor = sensorRepository.findById(sensorId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Sensor not found: "
                                         + sensorId
                         )
                 );
+        requireSensorAccess(sensor, farmerId, role, authorization);
 
         SensorReading reading =
                 readingRepository
@@ -157,5 +177,22 @@ public class SensorReadingServiceImpl
         );
 
         return response;
+    }
+
+    private void requireSensorAccess(
+            Sensor sensor,
+            Long farmerId,
+            String role,
+            String authorization) {
+        if (!"ADMIN".equals(role)) {
+            if (sensor.getFarmId() == null) {
+                throw new ResourceNotFoundException("Sensor not found");
+            }
+            farmOwnershipClient.requireOwnedFarm(
+                    sensor.getFarmId(),
+                    farmerId,
+                    authorization
+            );
+        }
     }
 }

@@ -26,7 +26,7 @@ public class IrrigationZone {
     private UUID id;
 
     @Column(name = "farm_id", nullable = false)
-    private UUID farmId;
+    private Long farmId;
 
     @Column(name = "zone_code", nullable = false, unique = true)
     private String zoneCode;
@@ -97,11 +97,11 @@ public class IrrigationZone {
         this.id = id;
     }
 
-    public UUID getFarmId() {
+    public Long getFarmId() {
         return farmId;
     }
 
-    public void setFarmId(UUID farmId) {
+    public void setFarmId(Long farmId) {
         this.farmId = farmId;
     }
 

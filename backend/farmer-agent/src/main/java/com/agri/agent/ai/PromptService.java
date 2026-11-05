@@ -22,6 +22,8 @@ public class PromptService {
         Hardware actions must go through controlled irrigation/infrastructure workflows.
         State important uncertainty and explain which requested data was unavailable.
         Give practical, simple farmer-friendly answers.
+        When a response language is specified, answer primarily in that language.
+        For Telugu, use natural Telugu and keep technical terms understandable.
         """;
     }
     public String user(FarmContext c,String knowledge,String message){

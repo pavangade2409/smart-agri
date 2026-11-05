@@ -7,8 +7,11 @@ import org.springframework.stereotype.Component;
 public class HistoricalContextBuilder {
     private final FarmEventRepository repository;
     public HistoricalContextBuilder(FarmEventRepository repository){this.repository=repository;}
-    public String build(Long farmId){
-        return repository.findTop20ByFarmIdOrderByEventTimeDesc(farmId).stream()
+    public String build(Long farmId, Long farmerId){
+        return repository.findTop20ByFarmIdAndFarmerIdOrderByEventTimeDesc(
+                farmId,
+                farmerId
+        ).stream()
             .map(e -> e.getEventTime()+" | "+e.getEventType()+" | "+e.getEventData())
             .reduce("", (a,b)->a+"\n"+b);
     }

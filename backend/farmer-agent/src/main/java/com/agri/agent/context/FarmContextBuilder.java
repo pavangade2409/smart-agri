@@ -7,5 +7,10 @@ import org.springframework.stereotype.Component;
 public class FarmContextBuilder {
     private final FarmClient client;
     public FarmContextBuilder(FarmClient client) { this.client=client; }
-    public String build(Long farmId) { return client.get(farmId); }
+    public FarmClient.FarmData build(Long farmId, Long farmerId, String authorization) {
+        return client.get(farmId, farmerId, authorization);
+    }
+    public String asJson(FarmClient.FarmData farm) {
+        return client.asJson(farm);
+    }
 }

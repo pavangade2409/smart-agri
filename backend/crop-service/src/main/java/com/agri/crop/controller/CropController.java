@@ -7,7 +7,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,9 +25,14 @@ import com.agri.crop.dto.request.CreateCropRequest;
 import com.agri.crop.dto.request.CropSearchRequest;
 import com.agri.crop.dto.request.UpdateCropRequest;
 import com.agri.crop.dto.response.CropResponse;
+import com.agri.crop.dto.request.CreateCropPlantingRequest;
+import com.agri.crop.dto.request.UpdateCropPlantingRequest;
+import com.agri.crop.dto.response.CropPlantingResponse;
 import com.agri.crop.enums.CropSeason;
 import com.agri.crop.enums.CropStatus;
 import com.agri.crop.enums.CropType;
+import com.agri.crop.security.CropPrincipal;
+import com.agri.crop.service.CropPlantingService;
 import com.agri.crop.service.CropService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,10 +48,58 @@ import jakarta.validation.Valid;
 public class CropController {
 
     private final CropService cropService;
+    private final CropPlantingService plantingService;
 
     // Constructor Injection
-    public CropController(CropService cropService) {
+    public CropController(
+            CropService cropService,
+            CropPlantingService plantingService) {
         this.cropService = cropService;
+        this.plantingService = plantingService;
+    }
+
+    @PostMapping("/plantings")
+    public ResponseEntity<CropPlantingResponse> createPlanting(
+            @Valid @RequestBody CreateCropPlantingRequest request,
+            @AuthenticationPrincipal CropPrincipal principal,
+            @org.springframework.web.bind.annotation.RequestHeader(HttpHeaders.AUTHORIZATION)
+            String authorization) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                plantingService.create(
+                        request,
+                        principal.userId(),
+                        authorization
+                )
+        );
+    }
+
+    @GetMapping("/plantings")
+    public ResponseEntity<java.util.List<CropPlantingResponse>> getMyPlantings(
+            @AuthenticationPrincipal CropPrincipal principal) {
+        return ResponseEntity.ok(plantingService.getMine(principal.userId()));
+    }
+
+    @PutMapping("/plantings/{id}")
+    public ResponseEntity<CropPlantingResponse> updatePlanting(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateCropPlantingRequest request,
+            @AuthenticationPrincipal CropPrincipal principal,
+            @org.springframework.web.bind.annotation.RequestHeader(HttpHeaders.AUTHORIZATION)
+            String authorization) {
+        return ResponseEntity.ok(plantingService.update(
+                id,
+                request,
+                principal.userId(),
+                authorization
+        ));
+    }
+
+    @DeleteMapping("/plantings/{id}")
+    public ResponseEntity<Void> archivePlanting(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal CropPrincipal principal) {
+        plantingService.archive(id, principal.userId());
+        return ResponseEntity.noContent().build();
     }
 
     // =========================================================
