@@ -1,0 +1,62 @@
+﻿.application-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  background-color: var(--bg-light);
+}
+
+.main-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem;
+  background-color: var(--bg-light);
+}
+
+@media (max-width: 768px) {
+  .main-container {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+    flex: 0 0 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar-nav {
+    width: max-content;
+    min-width: 100%;
+    flex-direction: row;
+    padding: 0;
+  }
+
+  .nav-item,
+  .nav-item.active {
+    padding: 0.75rem;
+    border-left: 0;
+    border-bottom: 3px solid transparent;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .nav-item:hover,
+  .nav-item.active {
+    border-bottom-color: var(--accent-color);
+  }
+
+  .content {
+    min-height: 0;
+    padding: 1rem;
+  }
+}

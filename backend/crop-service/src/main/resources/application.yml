@@ -1,0 +1,61 @@
+server:
+  port: ${PORT:8085}
+
+spring:
+
+  application:
+    name: crop-service
+
+  datasource:
+    url: ${CROP_DB_URL:jdbc:h2:file:./data/cropdb}
+    driver-class-name: ${CROP_DB_DRIVER:org.h2.Driver}
+    username: ${CROP_DB_USER:sa}
+    password: ${CROP_DB_PASSWORD:}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+    open-in-view: false
+
+    show-sql: false
+
+    properties:
+      hibernate:
+        format_sql: true
+
+  h2:
+    console:
+      enabled: false
+      path: /h2-console
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - info
+          - metrics
+
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    path: /api-docs
+
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.smartagri.crop: INFO
+
+jwt:
+  secret: ${JWT_SECRET}
+
+services:
+  farm:
+    base-url: ${FARM_SERVICE_URL:${SERVICE_SCHEME:http}://${FARM_SERVICE_HOST:localhost:8082}}

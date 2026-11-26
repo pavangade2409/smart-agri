@@ -12,4 +12,9 @@ public interface FarmRepository
     List<Farm> findByFarmerId(
             Long farmerId
     );
+
+    java.util.Optional<Farm> findByIdAndFarmerId(
+            Long id,
+            Long farmerId
+    );
 }

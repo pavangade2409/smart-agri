@@ -25,6 +25,42 @@ public class GlobalExceptionHandler {
                 ));
     }
 
+    @ExceptionHandler(OtpRateLimitException.class)
+    public ResponseEntity<?> handleOtpRateLimit(
+            OtpRateLimitException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(Map.of(
+                        "success", false,
+                        "message", ex.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(OtpVerificationException.class)
+    public ResponseEntity<?> handleOtpVerification(
+            OtpVerificationException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of(
+                        "success", false,
+                        "message", ex.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(OtpDeliveryException.class)
+    public ResponseEntity<?> handleOtpDelivery(
+            OtpDeliveryException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_GATEWAY)
+                .body(Map.of(
+                        "success", false,
+                        "message", ex.getMessage()
+                ));
+    }
+
 
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<?> handleBadCredentials(

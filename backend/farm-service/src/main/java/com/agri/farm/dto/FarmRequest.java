@@ -3,10 +3,6 @@ package com.agri.farm.dto;
 import jakarta.validation.constraints.*;
 
 public record FarmRequest(
-
-        @NotNull(message = "farmerId is required")
-        Long farmerId,
-
         @NotBlank(message = "farmName is required")
         @Size(
                 max = 150,

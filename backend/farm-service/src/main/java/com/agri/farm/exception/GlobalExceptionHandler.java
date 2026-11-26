@@ -2,6 +2,8 @@ package com.agri.farm.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -14,6 +16,9 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     // =========================================================
     // RESOURCE NOT FOUND
     // =========================================================
@@ -22,7 +27,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNotFound(
             ResourceNotFoundException ex) {
 
-        ex.printStackTrace();
+        LOGGER.warn("Farm or plot resource was not found: {}", ex.getMessage());
 
         ErrorResponse response =
                 new ErrorResponse(
@@ -93,14 +98,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse>
     handleGeneral(Exception ex) {
 
-        // IMPORTANT:
-        // Print the real error in terminal
-        ex.printStackTrace();
+        LOGGER.error(
+                "Unhandled farm-service request error: {}",
+                ex.getClass().getSimpleName()
+        );
 
         ErrorResponse response =
                 new ErrorResponse(
                         false,
-                        ex.getMessage(),
+                        "Unexpected error occurred",
                         LocalDateTime.now()
                 );
 

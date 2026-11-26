@@ -10,11 +10,12 @@ import com.agri.auth.dto.sendOtpRequest.VerifyOtpRequest;
 import com.agri.auth.repository.UserRepository;
 
 import com.agri.auth.service.AuthService;
-import com.agri.auth.service.OtpService;
 
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 
 import org.springframework.web.bind.annotation.*;
 
@@ -26,18 +27,14 @@ public class AuthController {
 
     private final AuthService authService;
 
-    private final OtpService otpService;
-
     private final UserRepository userRepository;
 
 
     public AuthController(
             AuthService authService,
-            OtpService otpService,
             UserRepository userRepository) {
 
         this.authService = authService;
-        this.otpService = otpService;
         this.userRepository = userRepository;
     }
 
@@ -106,8 +103,23 @@ public class AuthController {
         return ResponseEntity.ok(
                 java.util.Map.of(
                         "success", true,
-                        "message",
-                        "OTP sent successfully"
+                        "message", "If the phone number is registered, a verification code has been sent"
+                )
+        );
+    }
+
+    @PostMapping("/otp/register/send")
+    public ResponseEntity<?> sendRegistrationOtp(
+            @Valid
+            @RequestBody
+            SendOtpRequest request) {
+
+        authService.sendRegistrationOtp(request.phone());
+
+        return ResponseEntity.ok(
+                java.util.Map.of(
+                        "success", true,
+                        "message", "Verification code sent successfully"
                 )
         );
     }
@@ -146,6 +158,29 @@ public class AuthController {
     // DEVELOPMENT ONLY
     // =====================================================
 
+    @GetMapping("/users/me")
+    public ResponseEntity<UserResponse> getCurrentUser(
+            Authentication authentication) {
+
+        UserResponse user = userRepository
+                .findByEmail(authentication.getName())
+                .map(account -> new UserResponse(
+                        account.getId(),
+                        account.getEmail(),
+                        account.getFirstName(),
+                        account.getLastName(),
+                        account.getPhone(),
+                        account.getRole(),
+                        account.isEnabled(),
+                        account.isAccountLocked()
+                ))
+                .orElseThrow(() -> new IllegalStateException(
+                        "Authenticated user no longer exists"
+                ));
+
+        return ResponseEntity.ok(user);
+    }
+
     @GetMapping("/users")
     public ResponseEntity<List<UserResponse>>
     getUsers() {
@@ -182,7 +217,26 @@ public class AuthController {
             @PathVariable Long id,
             @Valid
             @RequestBody
-            UpdateUserRequest request) {
+            UpdateUserRequest request,
+            Authentication authentication) {
+
+        boolean isAdmin = authentication.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch("ROLE_ADMIN"::equals);
+        if (!isAdmin) {
+            Long currentUserId = userRepository
+                    .findByEmail(authentication.getName())
+                    .map(user -> user.getId())
+                    .orElseThrow(() -> new IllegalStateException(
+                            "Authenticated user no longer exists"
+                    ));
+            if (!currentUserId.equals(id)) {
+                return ResponseEntity.status(
+                        org.springframework.http.HttpStatus.FORBIDDEN
+                ).build();
+            }
+        }
 
         UserResponse response =
                 authService.updateUser(

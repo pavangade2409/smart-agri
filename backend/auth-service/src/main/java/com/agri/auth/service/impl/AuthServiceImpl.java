@@ -93,6 +93,7 @@ public class AuthServiceImpl implements AuthService {
             );
         }
 
+        otpService.verifyOtp(phone, request.otp());
 
         User user = new User();
 
@@ -196,46 +197,28 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public void sendOtp(
             String phone) {
-
-        // IMPORTANT:
-        // Don't modify the method parameter.
-        // Use a new variable because it is used
-        // inside lambda expressions.
-
         String normalizedPhone =
                 phone.trim();
 
+        User user = userRepository.findByPhone(normalizedPhone).orElse(null);
+        if (user == null || !user.isEnabled() || user.isAccountLocked()) {
+            return;
+        }
 
-        User user =
-                userRepository
-                        .findByPhone(normalizedPhone)
-                        .orElseThrow(() ->
-                                new RuntimeException(
-                                        "User not found with phone: "
-                                                + normalizedPhone
-                                )
-                        );
+        otpService.sendOtp(normalizedPhone);
+    }
 
+    @Override
+    public void sendRegistrationOtp(String phone) {
+        String normalizedPhone = phone.trim();
 
-        if (!user.isEnabled()) {
-
-            throw new RuntimeException(
-                    "User account is disabled"
+        if (userRepository.existsByPhone(normalizedPhone)) {
+            throw new ResourceAlreadyExistsException(
+                    "Phone number is already registered"
             );
         }
 
-
-        if (user.isAccountLocked()) {
-
-            throw new RuntimeException(
-                    "User account is locked"
-            );
-        }
-
-
-        otpService.sendOtp(
-                normalizedPhone
-        );
+        otpService.sendOtp(normalizedPhone);
     }
 
 
@@ -251,20 +234,12 @@ public class AuthServiceImpl implements AuthService {
         String normalizedPhone =
                 phone.trim();
 
-
-        otpService.verifyOtp(
-                normalizedPhone,
-                otp
-        );
-
-
         User user =
                 userRepository
                         .findByPhone(normalizedPhone)
                         .orElseThrow(() ->
                                 new RuntimeException(
-                                        "User not found with phone: "
-                                                + normalizedPhone
+                                        "Invalid phone number or verification code"
                                 )
                         );
 
@@ -284,6 +259,7 @@ public class AuthServiceImpl implements AuthService {
             );
         }
 
+        otpService.verifyOtp(normalizedPhone, otp);
 
         String token =
                 jwtService.generateToken(user);

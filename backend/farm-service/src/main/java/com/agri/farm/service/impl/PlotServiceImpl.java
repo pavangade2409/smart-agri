@@ -35,10 +35,12 @@ public class PlotServiceImpl
 
     @Override
     public PlotResponse createPlot(
-            PlotRequest request) {
+            PlotRequest request,
+            Long farmerId) {
 
         validateFarm(
-                request.farmId()
+                request.farmId(),
+                farmerId
         );
 
         Plot plot = new Plot();
@@ -64,10 +66,11 @@ public class PlotServiceImpl
     @Override
     @Transactional(readOnly = true)
     public PlotResponse getPlot(
-            Long plotId) {
+            Long plotId,
+            Long farmerId) {
 
         return toResponse(
-                findPlot(plotId)
+                findPlot(plotId, farmerId)
         );
     }
 
@@ -75,9 +78,10 @@ public class PlotServiceImpl
     @Transactional(readOnly = true)
     public List<PlotResponse>
     getPlotsByFarm(
-            Long farmId) {
+            Long farmId,
+            Long farmerId) {
 
-        validateFarm(farmId);
+        validateFarm(farmId, farmerId);
 
         return plotRepository
                 .findByFarmId(farmId)
@@ -89,13 +93,15 @@ public class PlotServiceImpl
     @Override
     public PlotResponse updatePlot(
             Long plotId,
-            PlotRequest request) {
+            PlotRequest request,
+            Long farmerId) {
 
         Plot plot =
-                findPlot(plotId);
+                findPlot(plotId, farmerId);
 
         validateFarm(
-                request.farmId()
+                request.farmId(),
+                farmerId
         );
 
         plot.setFarmId(
@@ -118,36 +124,39 @@ public class PlotServiceImpl
 
     @Override
     public void deletePlot(
-            Long plotId) {
+            Long plotId,
+            Long farmerId) {
 
         Plot plot =
-                findPlot(plotId);
+                findPlot(plotId, farmerId);
 
         plotRepository.delete(plot);
     }
 
     private Plot findPlot(
-            Long plotId) {
+            Long plotId,
+            Long farmerId) {
 
-        return plotRepository
+        Plot plot = plotRepository
                 .findById(plotId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
-                                "Plot not found: "
-                                        + plotId
+                                "Plot not found"
                         )
                 );
+        validateFarm(plot.getFarmId(), farmerId);
+        return plot;
     }
 
     private void validateFarm(
-            Long farmId) {
+            Long farmId,
+            Long farmerId) {
 
         farmRepository
-                .findById(farmId)
+                .findByIdAndFarmerId(farmId, farmerId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
-                                "Farm not found: "
-                                        + farmId
+                                "Farm not found"
                         )
                 );
     }

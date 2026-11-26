@@ -28,13 +28,12 @@ public class FarmServiceImpl
 
     @Override
     public FarmResponse createFarm(
-            FarmRequest request) {
+            FarmRequest request,
+            Long farmerId) {
 
         Farm farm = new Farm();
 
-        farm.setFarmerId(
-                request.farmerId()
-        );
+        farm.setFarmerId(farmerId);
 
         farm.setFarmName(
                 request.farmName().trim()
@@ -61,23 +60,13 @@ public class FarmServiceImpl
     @Override
     @Transactional(readOnly = true)
     public FarmResponse getFarm(
-            Long farmId) {
+            Long farmId,
+            Long farmerId) {
 
         Farm farm =
-                findFarm(farmId);
+                findFarm(farmId, farmerId);
 
         return toResponse(farm);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<FarmResponse> getAllFarms() {
-
-        return farmRepository
-                .findAll()
-                .stream()
-                .map(this::toResponse)
-                .toList();
     }
 
     @Override
@@ -96,10 +85,11 @@ public class FarmServiceImpl
     @Override
     public FarmResponse updateFarm(
             Long farmId,
-            FarmRequest request) {
+            FarmRequest request,
+            Long farmerId) {
 
         Farm farm =
-                findFarm(farmId);
+                findFarm(farmId, farmerId);
 
         farm.setFarmName(
                 request.farmName().trim()
@@ -125,23 +115,24 @@ public class FarmServiceImpl
 
     @Override
     public void deleteFarm(
-            Long farmId) {
+            Long farmId,
+            Long farmerId) {
 
         Farm farm =
-                findFarm(farmId);
+                findFarm(farmId, farmerId);
 
         farmRepository.delete(farm);
     }
 
     private Farm findFarm(
-            Long farmId) {
+            Long farmId,
+            Long farmerId) {
 
         return farmRepository
-                .findById(farmId)
+                .findByIdAndFarmerId(farmId, farmerId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
-                                "Farm not found: "
-                                        + farmId
+                                "Farm not found"
                         )
                 );
     }

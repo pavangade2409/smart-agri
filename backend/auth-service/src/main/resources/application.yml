@@ -1,37 +1,46 @@
 server:
-  port: 8081
+  port: ${PORT:8081}
 
 spring:
+  application:
+    name: auth-service
 
   datasource:
-    url: jdbc:h2:file:./data/authdb
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:smart_agri}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USER:postgres}
+    password: ${POSTGRES_PASSWORD:}
 
   jpa:
     hibernate:
       ddl-auto: update
-
-    show-sql: true
-
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
 
   h2:
     console:
-      enabled: true
-      path: /h2-console
-
-  application:
-    name: auth-service
-
+      enabled: false
 
 jwt:
   secret: ${JWT_SECRET}
   expiration: 86400000
 
+otp:
+  country-code: ${OTP_COUNTRY_CODE:+91}
+  sms:
+    provider: ${OTP_SMS_PROVIDER:twilio}
+    twilio:
+      account-sid: ${TWILIO_ACCOUNT_SID:}
+      auth-token: ${TWILIO_AUTH_TOKEN:}
+      from-number: ${TWILIO_FROM_NUMBER:}
+
+demo-account:
+  enabled: ${DEMO_ACCOUNT_ENABLED:true}
+  email: ${DEMO_ACCOUNT_EMAIL:demo@smartagri.com}
+  password: ${DEMO_ACCOUNT_PASSWORD:Demo@12345}
+  phone: ${DEMO_ACCOUNT_PHONE:+10000000000}
 
 management:
   endpoints:

@@ -2,12 +2,14 @@ package com.agri.farm.controller;
 
 import com.agri.farm.dto.PlotRequest;
 import com.agri.farm.dto.PlotResponse;
+import com.agri.farm.security.FarmerPrincipal;
 import com.agri.farm.service.PlotService;
 
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import org.springframework.web.bind.annotation.*;
 
@@ -31,13 +33,15 @@ public class PlotController {
     createPlot(
             @Valid
             @RequestBody
-            PlotRequest request) {
+            PlotRequest request,
+            @AuthenticationPrincipal FarmerPrincipal principal) {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(
                         plotService.createPlot(
-                                request
+                                request,
+                                principal.userId()
                         )
                 );
     }
@@ -45,11 +49,13 @@ public class PlotController {
     @GetMapping("/{plotId}")
     public ResponseEntity<PlotResponse>
     getPlot(
-            @PathVariable Long plotId) {
+            @PathVariable Long plotId,
+            @AuthenticationPrincipal FarmerPrincipal principal) {
 
         return ResponseEntity.ok(
                 plotService.getPlot(
-                        plotId
+                        plotId,
+                        principal.userId()
                 )
         );
     }
@@ -57,11 +63,13 @@ public class PlotController {
     @GetMapping("/farm/{farmId}")
     public ResponseEntity<List<PlotResponse>>
     getPlotsByFarm(
-            @PathVariable Long farmId) {
+            @PathVariable Long farmId,
+            @AuthenticationPrincipal FarmerPrincipal principal) {
 
         return ResponseEntity.ok(
                 plotService.getPlotsByFarm(
-                        farmId
+                        farmId,
+                        principal.userId()
                 )
         );
     }
@@ -73,12 +81,14 @@ public class PlotController {
 
             @Valid
             @RequestBody
-            PlotRequest request) {
+            PlotRequest request,
+            @AuthenticationPrincipal FarmerPrincipal principal) {
 
         return ResponseEntity.ok(
                 plotService.updatePlot(
                         plotId,
-                        request
+                        request,
+                        principal.userId()
                 )
         );
     }
@@ -86,10 +96,12 @@ public class PlotController {
     @DeleteMapping("/{plotId}")
     public ResponseEntity<Void>
     deletePlot(
-            @PathVariable Long plotId) {
+            @PathVariable Long plotId,
+            @AuthenticationPrincipal FarmerPrincipal principal) {
 
         plotService.deletePlot(
-                plotId
+                plotId,
+                principal.userId()
         );
 
         return ResponseEntity
