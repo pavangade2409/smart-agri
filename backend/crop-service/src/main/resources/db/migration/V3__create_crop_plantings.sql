@@ -1,4 +1,4 @@
-CREATE TABLE crop_plantings (
+CREATE TABLE IF NOT EXISTS crop_plantings (
     id UUID PRIMARY KEY,
     farmer_id BIGINT NOT NULL,
     farm_id BIGINT NOT NULL,
@@ -21,8 +21,8 @@ CREATE TABLE crop_plantings (
         CHECK (harvest_date IS NULL OR harvest_date >= sowing_date)
 );
 
-CREATE INDEX idx_crop_plantings_farmer_active
+CREATE INDEX IF NOT EXISTS idx_crop_plantings_farmer_active
     ON crop_plantings (farmer_id, archived, sowing_date);
 
-CREATE INDEX idx_crop_plantings_farm
+CREATE INDEX IF NOT EXISTS idx_crop_plantings_farm
     ON crop_plantings (farm_id);

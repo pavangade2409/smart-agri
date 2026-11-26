@@ -1,4 +1,4 @@
-CREATE TABLE crop_climate_requirements (
+CREATE TABLE IF NOT EXISTS crop_climate_requirements (
 
     id UUID PRIMARY KEY,
 

@@ -210,6 +210,12 @@ have not yet been migrated to PostgreSQL, and auth/Farmer Agent tables are
 still Hibernate-managed rather than versioned by Flyway. Back up data before
 deploying schema changes.
 
+The crop service uses its own `crop_flyway_schema_history` table because the
+PostgreSQL database is shared by multiple services. On first startup, it
+baselines the existing schema at version 0 and applies idempotent migrations
+V1–V3; existing tables are preserved, and missing tables are created. Hibernate
+validation still checks that the resulting schema matches the crop entities.
+
 The NPK API is served by the existing sensor service and gateway:
 `POST /api/v1/soil-health/measurements` records a measurement, and
 `GET /api/v1/soil-health/measurements` supports farm, field, crop planting,

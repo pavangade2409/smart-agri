@@ -1,4 +1,4 @@
-CREATE TABLE crops (
+CREATE TABLE IF NOT EXISTS crops (
 
     id UUID PRIMARY KEY,
 
@@ -35,14 +35,14 @@ CREATE TABLE crops (
         CHECK (duration_days > 0)
 );
 
-CREATE INDEX idx_crop_name
+CREATE INDEX IF NOT EXISTS idx_crop_name
     ON crops(name);
 
-CREATE INDEX idx_crop_type
+CREATE INDEX IF NOT EXISTS idx_crop_type
     ON crops(crop_type);
 
-CREATE INDEX idx_crop_season
+CREATE INDEX IF NOT EXISTS idx_crop_season
     ON crops(season);
 
-CREATE INDEX idx_crop_status
+CREATE INDEX IF NOT EXISTS idx_crop_status
     ON crops(status);
