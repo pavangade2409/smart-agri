@@ -44,8 +44,10 @@ public class AgentOrchestrator {
         String id=(r.conversationId()==null||r.conversationId().isBlank())
             ?UUID.randomUUID().toString():r.conversationId();
         memory.saveConversation(id, farmerId, r.farmId());
-        memory.saveEvent(farmerId, r.farmId(), null, "FARMER_QUERY", r.message());
-        executor.executePlan(planner.plan(r.message()));
+        String conversationHistory = memory.conversationHistory(id, farmerId);
+        String plan = planner.plan(r.message());
+        memory.saveEvent(id, farmerId, r.farmId(), null, "FARMER_QUERY", r.message());
+        executor.executePlan(plan);
 
         String farmJson = "No farm has been selected.";
         String cropData;
@@ -96,10 +98,16 @@ public class AgentOrchestrator {
             knowledgeText = "No matching agricultural knowledge is currently available.";
         }
         String answer = response.clean(
-                ai.ask(prompts.user(context, knowledgeText, questionPrompt(r.message(), r.language()))
+                ai.ask(prompts.user(
+                        context,
+                        knowledgeText,
+                        questionPrompt(r.message(), r.language()),
+                        plan,
+                        conversationHistory
+                )
                 , r.message())
         );
-        memory.saveEvent(farmerId, r.farmId(), null, "AGENT_RESPONSE", answer);
+        memory.saveEvent(id, farmerId, r.farmId(), null, "AGENT_RESPONSE", answer);
         return new AgentResponse(
                 id,
                 answer,

@@ -14,6 +14,17 @@ Sensor migration V3 preserves old UUID farm references in `legacy_farm_id`;
 legacy rows are not assigned to a farmer until their farm association is
 verified and migrated.
 
+## Agent reasoning and conversation context
+
+The agent classifies questions into irrigation, crop health, fertilizer, weather,
+crop planning, market, livestock, and farm-program guidance before generating an
+answer. When a conversation ID is supplied, the last 12 conversation events are
+loaded in chronological order and scoped to the authenticated farmer. The model
+receives this bounded history together with available farm context and retrieved
+agricultural knowledge. Starting a new conversation uses a new conversation ID.
+Retrieved documents and conversation text are treated as untrusted content, and
+the agent cannot directly operate pumps, valves, or other farm hardware.
+
 ## Local configuration
 
 PostgreSQL must contain database `smart_agri` and the `vector` extension.

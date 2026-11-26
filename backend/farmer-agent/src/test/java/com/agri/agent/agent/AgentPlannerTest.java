@@ -26,4 +26,17 @@ class AgentPlannerTest {
     void unrelatedFarmQuestionUsesGeneralAnalysis() {
         assertEquals("GENERAL_FARM_ANALYSIS", planner.plan("When should I harvest this crop?"));
     }
+
+    @Test
+    void recognizesWeatherPlanningAndMarketIntents() {
+        assertEquals("WEATHER_ANALYSIS", planner.plan("Will it rain tomorrow?"));
+        assertEquals("CROP_PLANNING", planner.plan("Which seed variety should I plant?"));
+        assertEquals("MARKET_ANALYSIS", planner.plan("What is the mandi price today?"));
+    }
+
+    @Test
+    void recognizesLivestockAndFarmProgramIntents() {
+        assertEquals("LIVESTOCK_GUIDANCE", planner.plan("My goat is not eating"));
+        assertEquals("FARM_PROGRAM_GUIDANCE", planner.plan("How can I apply for a subsidy?"));
+    }
 }

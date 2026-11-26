@@ -70,6 +70,25 @@ class FarmerAgentAiServiceTest {
     }
 
     @Test
+    void promptIncludesConversationHistoryAndPlannedIntent() {
+        FarmContext context = new FarmContext(1L, 10L, null,
+                "farm data", "crop data", "sensor data",
+                "weather data", "history");
+
+        String prompt = new PromptService().user(
+                context,
+                "knowledge",
+                "Should I water it now?",
+                "IRRIGATION_ANALYSIS",
+                "Farmer: I planted cotton last month."
+        );
+
+        assertTrue(prompt.contains("IRRIGATION_ANALYSIS"));
+        assertTrue(prompt.contains("I planted cotton last month."));
+        assertTrue(prompt.contains("Should I water it now?"));
+    }
+
+    @Test
     void systemPromptDoesNotAllowInventedMeasurements() {
         String system = new PromptService().system();
 
