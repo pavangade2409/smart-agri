@@ -125,9 +125,26 @@
 }
 
 .agent-answer p,
+.agent-question p,
 .agent-recommendation p {
   margin: 8px 0 0;
   line-height: 1.55;
+}
+
+.agent-web-sources {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.agent-web-sources a {
+  overflow-wrap: anywhere;
+}
+
+.agent-privacy-note {
+  color: var(--text-light);
+  line-height: 1.4;
 }
 
 .agent-recommendation small {

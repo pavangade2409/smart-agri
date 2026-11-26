@@ -31,6 +31,11 @@ public class FarmerAiService {
 
     String directFallback(String question) {
         String lower = question == null ? "" : question.toLowerCase();
+        if (lower.contains("chemical") || lower.contains("pesticide")
+                || lower.contains("insecticide") || lower.contains("fungicide")
+                || lower.contains("herbicide") || lower.contains("spray")) {
+            return "I cannot safely name a chemical or dose without confirming the crop, symptoms, growth stage, location, and a current official product label. Please share those details and consult your local agricultural extension officer before applying any chemical. Do not spray an unidentified problem.";
+        }
         if (lower.contains("irrigat") || lower.contains("water") || lower.contains("pump") || lower.contains("rain")) {
             return "Check the soil moisture in the root zone before irrigating. If the soil is dry, irrigate evenly and water early in the day; avoid irrigation if significant rain is expected. Use the latest farm sensor and weather readings for a final decision.";
         }

@@ -21,9 +21,31 @@ crop planning, market, livestock, and farm-program guidance before generating an
 answer. When a conversation ID is supplied, the last 12 conversation events are
 loaded in chronological order and scoped to the authenticated farmer. The model
 receives this bounded history together with available farm context and retrieved
-agricultural knowledge. Starting a new conversation uses a new conversation ID.
+agricultural knowledge, including crop planting records, latest sensor readings,
+all available NPK measurements, current weather and forecast, irrigation zone
+details, all-time farm-event totals, and recent farm events. Recent conversation
+turns are bounded so long histories do not exceed the model's context budget.
+Starting a new conversation uses a new conversation ID.
 Retrieved documents and conversation text are treated as untrusted content, and
 the agent cannot directly operate pumps, valves, or other farm hardware.
+
+Farmers can ask questions only about their own selected farms. The separate
+`GET /api/farmer-agent/admin/insights` endpoint is restricted to administrators
+and returns aggregate counts only; it never returns farmer/farm IDs, question
+text, or individual records. Insights are suppressed until at least five
+distinct farmers are represented.
+
+## Live web research
+
+Set `TAVILY_API_KEY` to enable current online research; without it, the agent
+reports web research as unavailable and uses configured local knowledge only.
+The question text is sent to Tavily after email addresses and phone numbers are
+removed. Do not enter credentials or sensitive personal information in a
+question. `TAVILY_COUNTRY` defaults to `india` and should be configured for the
+farm's applicable pesticide-registration jurisdiction. Chemical questions search
+only official government/ICAR domains; chemical names and doses are not suggested
+unless a suitable official source is available. The response includes source
+links and publication dates when provided by the search provider.
 
 ## Local configuration
 
@@ -38,6 +60,8 @@ $env:DB_PORT = "5432"
 $env:DB_NAME = "smart_agri"
 $env:DB_USER = "postgres"
 $env:POSTGRES_PASSWORD = "your-local-postgres-password"
+$env:TAVILY_API_KEY = "your-tavily-api-key"
+$env:TAVILY_COUNTRY = "india"
 ollama pull qwen3:4b
 ollama pull mxbai-embed-large
 mvn -f backend\farmer-agent\pom.xml spring-boot:run

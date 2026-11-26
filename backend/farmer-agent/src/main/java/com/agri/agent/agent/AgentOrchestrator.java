@@ -5,6 +5,8 @@ import com.agri.agent.context.*;
 import com.agri.agent.dto.*;
 import com.agri.agent.memory.FarmMemoryService;
 import com.agri.agent.rag.KnowledgeService;
+import com.agri.agent.rag.WebResearchResult;
+import com.agri.agent.rag.WebResearchService;
 import org.springframework.stereotype.Service;
 import java.util.UUID;
 
@@ -16,8 +18,10 @@ public class AgentOrchestrator {
     private final CropContextBuilder crop;
     private final SensorContextBuilder sensor;
     private final WeatherContextBuilder weather;
+    private final IrrigationContextBuilder irrigation;
     private final HistoricalContextBuilder history;
     private final KnowledgeService knowledge;
+    private final WebResearchService webResearch;
     private final PromptService prompts;
     private final FarmerAiService ai;
     private final ResponseService response;
@@ -25,11 +29,14 @@ public class AgentOrchestrator {
 
     public AgentOrchestrator(AgentPlanner planner,AgentExecutor executor,
         FarmContextBuilder farm,CropContextBuilder crop,SensorContextBuilder sensor,
-        WeatherContextBuilder weather,HistoricalContextBuilder history,
-        KnowledgeService knowledge,PromptService prompts,FarmerAiService ai,
+        WeatherContextBuilder weather,IrrigationContextBuilder irrigation,
+        HistoricalContextBuilder history,
+        KnowledgeService knowledge,WebResearchService webResearch,
+        PromptService prompts,FarmerAiService ai,
         ResponseService response,FarmMemoryService memory){
         this.planner=planner;this.executor=executor;this.farm=farm;this.crop=crop;
-        this.sensor=sensor;this.weather=weather;this.history=history;this.knowledge=knowledge;
+        this.sensor=sensor;this.weather=weather;this.irrigation=irrigation;
+        this.history=history;this.knowledge=knowledge;this.webResearch=webResearch;
         this.prompts=prompts;this.ai=ai;this.response=response;this.memory=memory;
     }
 
@@ -54,6 +61,7 @@ public class AgentOrchestrator {
         String sensorData;
         String weatherData;
         String historicalData;
+        String irrigationData;
         try {
             if (r.farmId() == null) {
                 farmJson = "General agricultural question; farm data was not requested.";
@@ -61,6 +69,7 @@ public class AgentOrchestrator {
                 sensorData = "No farm selected; sensor data unavailable.";
                 weatherData = "No farm selected; weather data unavailable.";
                 historicalData = "No farm selected; historical data unavailable.";
+                irrigationData = "No farm selected; irrigation data unavailable.";
             } else {
                 var farmData = farm.build(r.farmId(), farmerId, authorization);
                 farmJson = farm.asJson(farmData);
@@ -70,6 +79,8 @@ public class AgentOrchestrator {
                 catch (RuntimeException exception) { sensorData = "Sensor data unavailable."; }
                 try { weatherData = weather.build(farmData, authorization); }
                 catch (RuntimeException exception) { weatherData = "Weather data unavailable."; }
+                try { irrigationData = irrigation.build(r.farmId(), authorization); }
+                catch (RuntimeException exception) { irrigationData = "Irrigation data unavailable."; }
                 try { historicalData = history.build(r.farmId(), farmerId); }
                 catch (RuntimeException exception) { historicalData = "Historical data unavailable."; }
             }
@@ -79,6 +90,7 @@ public class AgentOrchestrator {
             sensorData = "Sensor data unavailable.";
             weatherData = "Weather data unavailable.";
             historicalData = "Historical data unavailable.";
+            irrigationData = "Irrigation data unavailable.";
         }
 
         FarmContext context = new FarmContext(
@@ -89,7 +101,8 @@ public class AgentOrchestrator {
                 cropData,
                 sensorData,
                 weatherData,
-                historicalData
+                historicalData,
+                irrigationData
         );
         String knowledgeText;
         try {
@@ -97,10 +110,15 @@ public class AgentOrchestrator {
         } catch (RuntimeException exception) {
             knowledgeText = "No matching agricultural knowledge is currently available.";
         }
+        WebResearchResult webResult = webResearch.research(r.message(), plan);
+        String researchContext = knowledgeText + "\n\nLIVE WEB RESEARCH\n"
+                + webResult.context()
+                + "\nOfficial source found for chemical guidance: "
+                + webResult.officialSourceFound();
         String answer = response.clean(
                 ai.ask(prompts.user(
                         context,
-                        knowledgeText,
+                        researchContext,
                         questionPrompt(r.message(), r.language()),
                         plan,
                         conversationHistory
@@ -112,7 +130,9 @@ public class AgentOrchestrator {
                 id,
                 answer,
                 answer,
-                "Farm, crop, sensor, NPK soil-health, and weather services; measurements include source timestamps."
+                "Selected farm, crop, sensor, NPK soil-health, weather, irrigation, and historical records when available.",
+                webResult.available(),
+                webResult.sources()
         );
     }
 

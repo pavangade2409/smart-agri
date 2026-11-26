@@ -39,4 +39,12 @@ class AgentPlannerTest {
         assertEquals("LIVESTOCK_GUIDANCE", planner.plan("My goat is not eating"));
         assertEquals("FARM_PROGRAM_GUIDANCE", planner.plan("How can I apply for a subsidy?"));
     }
+
+    @Test
+    void treatsPoorCropGrowthAsCropHealthQuestion() {
+        assertEquals(
+                "CROP_HEALTH_ANALYSIS",
+                planner.plan("My crop growth is not good, which chemical can I use?")
+        );
+    }
 }

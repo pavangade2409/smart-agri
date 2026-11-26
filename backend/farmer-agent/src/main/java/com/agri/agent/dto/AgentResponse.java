@@ -1,5 +1,7 @@
 package com.agri.agent.dto;
 
+import java.util.List;
+
 public record AgentResponse(
 
         String conversationId,
@@ -8,6 +10,10 @@ public record AgentResponse(
 
         String recommendation,
 
-        String source
+        String source,
+
+        boolean webResearchAvailable,
+
+        List<WebSource> webSources
 ) {
 }

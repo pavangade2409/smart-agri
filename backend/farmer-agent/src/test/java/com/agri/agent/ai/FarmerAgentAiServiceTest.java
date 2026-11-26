@@ -56,16 +56,26 @@ class FarmerAgentAiServiceTest {
     }
 
     @Test
+    void chemicalFallbackDoesNotInventProductOrDose() {
+        String answer = service.directFallback("Which chemical can I spray?");
+
+        assertTrue(answer.contains("cannot safely name a chemical or dose"));
+        assertTrue(answer.contains("crop, symptoms, growth stage, location"));
+        assertTrue(answer.contains("extension officer"));
+    }
+
+    @Test
     void promptIncludesTheActualCustomerQuestion() {
         PromptService prompts = new PromptService();
         FarmContext context = new FarmContext(1L, 10L, null,
                 "farm data", "crop data", "sensor unavailable",
-                "weather unavailable", "history");
+                "weather unavailable", "history", "zone data");
 
         String prompt = prompts.user(context, "knowledge", "Should I irrigate today?");
 
         assertTrue(prompt.contains("FARMER QUESTION"));
         assertTrue(prompt.contains("Should I irrigate today?"));
+        assertTrue(prompt.contains("Irrigation data: zone data"));
         assertTrue(prompt.contains("Answer the farmer's question directly"));
     }
 
@@ -95,6 +105,7 @@ class FarmerAgentAiServiceTest {
         assertTrue(system.contains("never substitute guesses"));
         assertTrue(system.contains("Do not claim that sensor readings"));
         assertTrue(system.contains("Never claim a pump or valve operated"));
+        assertTrue(system.contains("current official source"));
         assertFalse(system.contains("guess available values"));
     }
 }

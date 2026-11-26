@@ -11,7 +11,10 @@ public class AgentPlanner {
         if (containsAny(s, "irrigat", "water", "pump", "drip", "sprinkler", "నీరు")) {
             return "IRRIGATION_ANALYSIS";
         }
-        if (containsAny(s, "pest", "insect", "disease", "fung", "symptom", "leaf", "blight", "పురుగు")) {
+        if (containsAny(s, "pest", "insect", "disease", "fung", "symptom", "leaf", "blight",
+                "growth is poor", "poor growth", "not growing", "growth not good",
+                "growth is not good", "not good growth", "not growing well",
+                "yellowing", "wilting", "పురుగు")) {
             return "CROP_HEALTH_ANALYSIS";
         }
         if (containsAny(s, "fertiliz", "fertigation", "npk", "nutrient", "soil test", "compost", "ఎరువు")) {

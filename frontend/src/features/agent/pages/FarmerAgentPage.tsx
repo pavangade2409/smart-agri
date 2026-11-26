@@ -6,6 +6,7 @@ import { ErrorMessage } from "../../../components/common/ErrorMessage";
 import { LoadingSpinner } from "../../../components/common/LoadingSpinner";
 import { useFarms } from "../../farm/hooks/useFarms";
 import { agentApi } from "../api/agentApi";
+import type { AgentResponse } from "../api/agentApi";
 import "./farmerAgent.css";
 
 export function FarmerAgentPage() {
@@ -14,7 +15,11 @@ export function FarmerAgentPage() {
   const [message, setMessage] = useState("");
   const [conversationId, setConversationId] = useState<string>();
   const [language, setLanguage] = useState<"en" | "te">("en");
-  const [messages, setMessages] = useState<Array<{ role: "user" | "agent"; text: string }>>([]);
+  const [messages, setMessages] = useState<Array<{
+    role: "user" | "agent";
+    text: string;
+    response?: AgentResponse;
+  }>>([]);
   const mutation = useMutation({
     mutationFn: agentApi.ask,
     onSuccess: (response, request) => {
@@ -22,7 +27,7 @@ export function FarmerAgentPage() {
       setMessages((current) => [
         ...current,
         { role: "user", text: request.message },
-        { role: "agent", text: response.answer },
+        { role: "agent", text: response.answer, response },
       ]);
       setMessage("");
     },
@@ -75,7 +80,7 @@ export function FarmerAgentPage() {
         <div>
           <p className="farmer-agent-eyebrow">AI farm advisor</p>
           <h2>Farmer Agent</h2>
-          <p>Ask for recommendations using your connected farm, crop, sensor, and weather data.</p>
+          <p>Ask about crop problems and get advice informed by your farm data and online sources.</p>
         </div>
         <span className="agent-status">● Ready</span>
       </header>
@@ -102,7 +107,7 @@ export function FarmerAgentPage() {
       <div className="agent-conversation" aria-live="polite">
         {!messages.length && !mutation.isPending && (
           <>
-            <p className="agent-empty">Ask any farming question. Select a farm only when you want farm-specific advice.</p>
+            <p className="agent-empty">Ask about crop growth, pests, chemicals, irrigation, soil, or weather. Select a farm for farm-specific analysis.</p>
             <div className="agent-suggestions">
               <button type="button" onClick={() => askSuggestion("Should I irrigate today?")}>Irrigation advice</button>
               <button type="button" onClick={() => askSuggestion("Which fertilizer is suitable for my crop?")}>Crop nutrition</button>
@@ -119,16 +124,39 @@ export function FarmerAgentPage() {
           <article key={`${item.role}-${index}`} className={item.role === "user" ? "agent-question" : "agent-answer"}>
             <span>{item.role === "user" ? "You" : "Agent response"}</span>
             <p>{item.text}</p>
+            {item.role === "agent" && item.response && (
+              <div className="agent-web-sources">
+                <strong>
+                  {item.response.webResearchAvailable
+                    ? "Web research checked"
+                    : "Live web research unavailable"}
+                </strong>
+                {(item.response.webSources ?? []).map((source) => (
+                  <a
+                    key={source.url}
+                    href={source.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {source.title}
+                    {source.publishedDate ? ` (${source.publishedDate})` : ""}
+                  </a>
+                ))}
+                {item.response.webResearchAvailable && !item.response.webSources?.length && (
+                  <small>No reliable web sources were found for this question.</small>
+                )}
+              </div>
+            )}
           </article>
         ))}
-        {mutation.data && (
-          <article className="agent-recommendation"><span>Source</span><small>{mutation.data.source}</small></article>
-        )}
       </div>
 
       <form className="agent-composer" onSubmit={submit}>
         <label htmlFor="agent-message">Your question</label>
         <textarea id="agent-message" value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Ask about irrigation, crop health, sensors, or weather..." rows={4} />
+        <small className="agent-privacy-note">
+          When web research is enabled, your question is searched online after email addresses and phone numbers are removed. Do not include passwords or private account details.
+        </small>
         <div className="agent-composer-actions">
           <button type="button" onClick={startVoiceInput}>🎤 Speak</button>
           <button type="submit" disabled={mutation.isPending || !message.trim() || farmsQuery.isLoading}>Ask Farmer Agent</button>

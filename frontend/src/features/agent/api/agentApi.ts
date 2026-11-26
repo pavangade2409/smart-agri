@@ -12,6 +12,12 @@ export interface AgentResponse {
   answer: string;
   recommendation: string;
   source: string;
+  webResearchAvailable?: boolean;
+  webSources?: Array<{
+    title: string;
+    url: string;
+    publishedDate?: string;
+  }>;
 }
 
 export const agentApi = {

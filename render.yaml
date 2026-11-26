@@ -297,6 +297,10 @@ services:
         value: smart-agri-irrigation.onrender.com
       - key: INFRASTRUCTURE_SERVICE_HOST
         value: smart-agri-infrastructure.onrender.com
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: TAVILY_COUNTRY
+        value: india
 
   - type: web
     name: smart-agri-frontend

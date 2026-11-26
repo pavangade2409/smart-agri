@@ -33,6 +33,7 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/info")
                         .permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/api/farmer-agent/admin/**").hasRole("ADMIN")
                         .anyRequest().hasAnyRole("FARMER", "ADMIN")
                 )
                 .exceptionHandling(exceptions -> exceptions
